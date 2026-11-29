@@ -4,6 +4,10 @@ icon: 'clock-rotate-left'
 ---
 
 <Update label="29th November 2026" tags={["SME Medical", "APIs", "Docs"]}>
+	**Fetching employees no longer replaces the saved list.** [Fetch the employees](/medical-api-reference/employees/fetch-the-employees) used to write the registered employees over the company's list, so employees, dependents and classes you had saved were lost. It now only returns them. The company's list changes through [Save the employees](/medical-api-reference/employees/save-the-employees) alone. **If you call Fetch and then ask for prices without saving, add the Save call:** send the employees you want from the Fetch response.
+</Update>
+
+<Update label="29th November 2026" tags={["SME Medical", "APIs", "Docs"]}>
 	**A cancelled policy can still be read.** After [Cancel a policy](/medical-api-reference/policies/cancel-a-policy) on a paid policy, [Read the policy](/medical-api-reference/policies/read-the-policy) answered `404`. The policy is now kept: it and [List policies](/medical-api-reference/policies/list-policies) return it with `status` 2. A policy that was never paid for is still withdrawn, and cancelling twice answers `204`.
 </Update>
 
