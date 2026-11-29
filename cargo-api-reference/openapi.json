@@ -25,7 +25,7 @@
         "tags": [
           "Options"
         ],
-        "description": "Every list of values the cargo endpoints accept: customer roles, transport modes, goods categories, packaging, conditions, characteristics, Incoterms, currencies and countries. Each entry has the `value` to send and a `label` to show. Build your dropdowns from this response instead of hard-coding them, so a new value reaches your users without a release on your side.",
+        "description": "Every list of values the cargo endpoints accept: customer roles, transport modes, coverages, bases of valuation, goods categories, packaging, conditions, characteristics, Incoterms, currencies and countries. Each entry has the `value` to send and a `label` to show. Build your dropdowns from this response instead of hard-coding them, so a new value reaches your users without a release on your side.",
         "responses": {
           "200": {
             "description": "The options, one list per key",
@@ -43,20 +43,16 @@
                 "example": {
                   "customer_roles": [
                     {
-                      "value": "importer",
-                      "label": "Importer"
-                    },
-                    {
-                      "value": "exporter",
-                      "label": "Exporter"
-                    },
-                    {
                       "value": "buyer",
                       "label": "Buyer"
                     },
                     {
                       "value": "seller",
                       "label": "Seller"
+                    },
+                    {
+                      "value": "owner",
+                      "label": "Owner"
                     },
                     {
                       "value": "freight_forwarder",
@@ -197,6 +193,30 @@
                       "label": "High value"
                     }
                   ],
+                  "coverages": [
+                    {
+                      "value": "icc_a",
+                      "label": "All risks (Institute Cargo Clauses A)"
+                    },
+                    {
+                      "value": "icc_b",
+                      "label": "Named perils (Institute Cargo Clauses B)"
+                    },
+                    {
+                      "value": "icc_c",
+                      "label": "Basic perils (Institute Cargo Clauses C)"
+                    }
+                  ],
+                  "valuation_bases": [
+                    {
+                      "value": "cf_plus_10",
+                      "label": "C&F + 10% (invoice value plus freight, plus 10%)"
+                    },
+                    {
+                      "value": "fob_plus_20",
+                      "label": "FOB + 20% (invoice value plus 20%)"
+                    }
+                  ],
                   "incoterms": [
                     {
                       "value": "EXW",
@@ -324,7 +344,7 @@
                   },
                   "role": {
                     "type": "string",
-                    "description": "The business's part in the trade. One of the `customer_roles` values from Get the options."
+                    "description": "The business's insurable interest in the cargo: the capacity it buys the insurance in. One of the `customer_roles` values from Get the options: `buyer`, `seller`, `owner`, `freight_forwarder` or `other`."
                   },
                   "contact": {
                     "type": "object",
@@ -382,6 +402,10 @@
                         "type": "string",
                         "description": "Two-letter country code, one of the `countries` values. ",
                         "example": "SA"
+                      },
+                      "po_box": {
+                        "type": "string",
+                        "description": "P.O. Box number."
                       }
                     },
                     "description": "Only used when the registry has no record of the CR number. `street` and `city` are required when it is sent."
@@ -395,7 +419,7 @@
               },
               "example": {
                 "cr_number": "1010456789",
-                "role": "importer",
+                "role": "buyer",
                 "vat_number": "310123456700003",
                 "contact": {
                   "name": "Sara Alharbi",
@@ -426,7 +450,7 @@
                     "postal_code": "16789",
                     "country": "SA"
                   },
-                  "role": "importer",
+                  "role": "buyer",
                   "vat_number": "310123456700003",
                   "contact": {
                     "name": "Sara Alharbi",
@@ -508,7 +532,7 @@
                       "postal_code": "16789",
                       "country": "SA"
                     },
-                    "role": "importer",
+                    "role": "buyer",
                     "vat_number": "310123456700003",
                     "contact": {
                       "name": "Sara Alharbi",
@@ -571,7 +595,7 @@
                     "postal_code": "16789",
                     "country": "SA"
                   },
-                  "role": "importer",
+                  "role": "buyer",
                   "vat_number": "310123456700003",
                   "contact": {
                     "name": "Sara Alharbi",
@@ -606,7 +630,7 @@
         "tags": [
           "Open cover"
         ],
-        "description": "Applies for a marine open cover: a one-year policy that the business declares its shipments under. The application answers the insurance company's proposal questions: what the business does, what it ships, from where to where and how, how much it expects to ship in the year, the most any one shipment will be worth, and its claims of the last five years.\n\nThe answer is always `201`; read its `status`. `approved`: `quote` holds the terms and a policy can be issued. `referred`: an underwriter is reviewing it; read the application again until the status changes. `rejected`: it cannot be insured, and `reasons` says why.\n\nWhen it is `approved`, `quote` holds the rate every declared shipment is charged at (`declaration_rate_percent`) and the deposit paid up front to start the policy (`total_price`, VAT included).",
+        "description": "Applies for a marine open cover: a policy that the business declares its shipments under. The application carries the business's answers to the insurance company's proposal form: the cover asked for (period, coverage, basis of valuation, deductible), what the business does and ships, from where to where and how, how much it expects to ship in the year and the most any one shipment will be worth, its insurance and loss record, and the declaration that the answers are true.\n\nThe answer is always `201`; read its `status`. `approved`: `quote` holds the terms and a policy can be issued. `referred`: an underwriter is reviewing it; read the application again until the status changes. `rejected`: it cannot be insured, and `reasons` says why.\n\nWhen it is `approved`, `quote` holds the rate every declared shipment is charged at (`declaration_rate_percent`) and the deposit paid up front to start the policy (`total_price`, VAT included).",
         "requestBody": {
           "required": true,
           "content": {
@@ -618,23 +642,76 @@
                     "type": "integer",
                     "description": "A customer you registered."
                   },
+                  "policy_period": {
+                    "type": "object",
+                    "description": "How long the cover is asked for.",
+                    "properties": {
+                      "days": {
+                        "type": "integer",
+                        "description": "The number of days the cover runs.",
+                        "minimum": 1,
+                        "maximum": 365
+                      },
+                      "start_date": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "The first day of cover, today or later. Leave it out while it is not known: the cover then starts the day the policy is issued."
+                      }
+                    },
+                    "required": [
+                      "days"
+                    ]
+                  },
+                  "coverage": {
+                    "type": "string",
+                    "description": "The coverage requested. One of the `coverages` values from Get the options: `icc_a` (all risks), `icc_b` (named perils) or `icc_c` (basic perils).",
+                    "enum": [
+                      "icc_a",
+                      "icc_b",
+                      "icc_c"
+                    ]
+                  },
+                  "valuation_basis": {
+                    "type": "string",
+                    "description": "What a declared shipment is insured for when it names no amount. `cf_plus_10`: its invoice value plus freight, plus 10%. `fob_plus_20`: its invoice value plus 20%.",
+                    "enum": [
+                      "cf_plus_10",
+                      "fob_plus_20"
+                    ]
+                  },
+                  "deductible": {
+                    "type": "object",
+                    "description": "What the customer bears of each claim, in `currency`.",
+                    "properties": {
+                      "requested": {
+                        "type": "number",
+                        "description": "The deductible asked for. `0` for none.",
+                        "minimum": 0
+                      },
+                      "existing": {
+                        "type": "number",
+                        "description": "The deductible on the business's current policy, if it has one.",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "requested"
+                    ]
+                  },
                   "business_activities": {
                     "type": "string",
                     "description": "What the business does.",
                     "maxLength": 1000
                   },
-                  "estimated_annual_value": {
-                    "type": "number",
-                    "description": "The total value the business expects to ship in the year, in `currency`. Above zero."
-                  },
-                  "currency": {
-                    "type": "string",
-                    "description": "The currency of every amount in the application. One of the `currencies` values from Get the options."
-                  },
                   "goods_description": {
                     "type": "string",
                     "description": "A detailed description of the goods to be insured.",
                     "maxLength": 2000
+                  },
+                  "packing_type": {
+                    "type": "string",
+                    "description": "How the goods are packed, in the customer's words.",
+                    "maxLength": 500
                   },
                   "origin_countries": {
                     "type": "array",
@@ -669,6 +746,14 @@
                       ]
                     }
                   },
+                  "estimated_annual_value": {
+                    "type": "number",
+                    "description": "The total value the business expects to ship in the year, in `currency`. Above zero."
+                  },
+                  "currency": {
+                    "type": "string",
+                    "description": "The currency of every amount in the application. One of the `currencies` values from Get the options."
+                  },
                   "estimated_annual_shipments": {
                     "type": "integer",
                     "description": "How many shipments the business expects to make in the year.",
@@ -678,53 +763,139 @@
                     "type": "number",
                     "description": "The most any one shipment will be worth, in `currency`. It becomes the policy's limit per shipment."
                   },
+                  "insurance_history": {
+                    "type": "object",
+                    "description": "The business's cargo insurance so far.",
+                    "properties": {
+                      "previous_insurer": {
+                        "type": "string",
+                        "description": "Its current or last cargo insurer. Leave it out when it was never insured.",
+                        "maxLength": 255
+                      },
+                      "declined_before": {
+                        "type": "boolean",
+                        "description": "Whether an insurer ever refused to insure the business."
+                      },
+                      "declined_details": {
+                        "type": "string",
+                        "description": "What happened. Required when `declined_before` is `true`.",
+                        "maxLength": 1000
+                      }
+                    },
+                    "required": [
+                      "declined_before"
+                    ]
+                  },
                   "claims_history": {
                     "type": "array",
-                    "description": "The cargo claims of the last five years. Send an empty list when there were none.",
+                    "description": "The losses of the last five years, one entry each. Send an empty list when there were none.",
                     "items": {
                       "type": "object",
                       "properties": {
                         "year": {
                           "type": "integer",
-                          "description": "The year of the claim, within the last five years."
+                          "description": "The year of the loss, within the last five years."
                         },
-                        "amount": {
-                          "type": "number",
-                          "description": "The amount claimed, in `currency`."
-                        },
-                        "description": {
+                        "cause": {
                           "type": "string",
                           "description": "What happened.",
                           "maxLength": 500
+                        },
+                        "amount_paid": {
+                          "type": "number",
+                          "description": "What the insurer paid, in `currency`.",
+                          "minimum": 0
+                        },
+                        "amount_outstanding": {
+                          "type": "number",
+                          "description": "What is still open, in `currency`. `0` when left out.",
+                          "minimum": 0
+                        },
+                        "amount_recovered": {
+                          "type": "number",
+                          "description": "What the insurer got back afterwards, in `currency`. `0` when left out.",
+                          "minimum": 0
+                        },
+                        "deductible": {
+                          "type": "number",
+                          "description": "The deductible that applied to this loss.",
+                          "minimum": 0
                         }
                       },
                       "required": [
                         "year",
-                        "amount"
+                        "cause",
+                        "amount_paid"
                       ]
                     }
+                  },
+                  "additional_information": {
+                    "type": "string",
+                    "description": "Anything else the insurance company should know.",
+                    "maxLength": 2000
+                  },
+                  "applicant_declaration": {
+                    "type": "object",
+                    "description": "The customer's declaration that the answers are true and complete and will form part of the contract.",
+                    "properties": {
+                      "accepted": {
+                        "type": "boolean",
+                        "description": "Must be `true`."
+                      },
+                      "signatory_name": {
+                        "type": "string",
+                        "description": "Who makes the declaration.",
+                        "maxLength": 255
+                      },
+                      "signatory_position": {
+                        "type": "string",
+                        "description": "Their position in the business.",
+                        "maxLength": 255
+                      }
+                    },
+                    "required": [
+                      "accepted",
+                      "signatory_name",
+                      "signatory_position"
+                    ]
                   }
                 },
                 "required": [
                   "customer_id",
+                  "policy_period",
+                  "coverage",
+                  "valuation_basis",
+                  "deductible",
                   "business_activities",
-                  "estimated_annual_value",
-                  "currency",
                   "goods_description",
+                  "packing_type",
                   "origin_countries",
                   "destination_countries",
                   "transport_modes",
+                  "estimated_annual_value",
+                  "currency",
                   "estimated_annual_shipments",
                   "max_value_per_shipment",
-                  "claims_history"
+                  "insurance_history",
+                  "claims_history",
+                  "applicant_declaration"
                 ]
               },
               "example": {
                 "customer_id": 2,
+                "policy_period": {
+                  "days": 365,
+                  "start_date": "2026-12-06"
+                },
+                "coverage": "icc_a",
+                "valuation_basis": "cf_plus_10",
+                "deductible": {
+                  "requested": 5000,
+                  "existing": 2500
+                },
                 "business_activities": "Import and wholesale of consumer electronics",
-                "estimated_annual_value": 20000000,
-                "currency": "SAR",
                 "goods_description": "Televisions, monitors and home audio, new, in cartons in full containers",
+                "packing_type": "Cartons in full containers",
                 "origin_countries": [
                   "CN"
                 ],
@@ -734,15 +905,30 @@
                 "transport_modes": [
                   "sea"
                 ],
+                "estimated_annual_value": 20000000,
+                "currency": "SAR",
                 "estimated_annual_shipments": 40,
                 "max_value_per_shipment": 1500000,
+                "insurance_history": {
+                  "previous_insurer": "Another Insurance Company",
+                  "declined_before": false
+                },
                 "claims_history": [
                   {
                     "year": 2024,
-                    "amount": 42000,
-                    "description": "Water damage to one container"
+                    "cause": "Water damage to one container",
+                    "amount_paid": 42000,
+                    "amount_outstanding": 0,
+                    "amount_recovered": 6000,
+                    "deductible": 2500
                   }
-                ]
+                ],
+                "additional_information": "Goods are stored for up to a week at Jeddah port before delivery.",
+                "applicant_declaration": {
+                  "accepted": true,
+                  "signatory_name": "Sara Alharbi",
+                  "signatory_position": "Operations manager"
+                }
               }
             }
           }
@@ -759,16 +945,23 @@
                   "approved": {
                     "summary": "Approved",
                     "value": {
-                      "id": "a34cf832-34e2-41a9-971f-46d2a0da3f57",
+                      "id": "01a226f1-2370-70d5-a803-f7e26c4d1e50",
                       "status": "approved",
                       "customer_id": 2,
                       "application": {
+                        "policy_period": {
+                          "days": 365,
+                          "start_date": "2026-12-06"
+                        },
+                        "coverage": "icc_a",
+                        "valuation_basis": "cf_plus_10",
+                        "deductible": {
+                          "requested": 5000,
+                          "existing": 2500
+                        },
                         "business_activities": "Import and wholesale of consumer electronics",
-                        "estimated_annual_value": 20000000,
-                        "currency": "SAR",
                         "goods_description": "Televisions, monitors and home audio, new, in cartons in full containers",
-                        "estimated_annual_shipments": 40,
-                        "max_value_per_shipment": 1500000,
+                        "packing_type": "Cartons in full containers",
                         "origin_countries": [
                           "CN"
                         ],
@@ -778,18 +971,43 @@
                         "transport_modes": [
                           "sea"
                         ],
+                        "estimated_annual_value": 20000000,
+                        "currency": "SAR",
+                        "estimated_annual_shipments": 40,
+                        "max_value_per_shipment": 1500000,
+                        "insurance_history": {
+                          "previous_insurer": "Another Insurance Company",
+                          "declined_before": false,
+                          "declined_details": null
+                        },
                         "claims_history": [
                           {
                             "year": 2024,
-                            "amount": 42000,
-                            "description": "Water damage to one container"
+                            "cause": "Water damage to one container",
+                            "amount_paid": 42000,
+                            "amount_outstanding": 0,
+                            "amount_recovered": 6000,
+                            "deductible": 2500
                           }
-                        ]
+                        ],
+                        "additional_information": "Goods are stored for up to a week at Jeddah port before delivery.",
+                        "applicant_declaration": {
+                          "accepted": true,
+                          "signatory_name": "Sara Alharbi",
+                          "signatory_position": "Operations manager",
+                          "declared_at": "2026-11-29T10:54:27+00:00"
+                        }
                       },
                       "quote": {
                         "insurance_provider": "walaa",
                         "insurance_provider_name": "Walaa Cooperative Insurance",
-                        "valuation_basis": "cif_plus_10",
+                        "policy_period": {
+                          "days": 365,
+                          "start_date": "2026-12-06"
+                        },
+                        "coverage": "icc_a",
+                        "valuation_basis": "cf_plus_10",
+                        "deductible": 5000,
                         "estimated_annual_value_sar": 20000000,
                         "max_value_per_shipment": 1500000,
                         "currency": "SAR",
@@ -801,28 +1019,35 @@
                         "vat": 2250,
                         "total_price": 17250,
                         "price_currency": "SAR",
-                        "valid_until": "2026-12-24"
+                        "valid_until": "2026-12-29"
                       },
                       "reasons": [],
                       "policy_id": null,
-                      "decided_at": "2026-11-24T08:42:48.000000Z",
-                      "created_at": "2026-11-24T08:42:48.000000Z",
-                      "updated_at": "2026-11-24T08:42:48.000000Z"
+                      "decided_at": "2026-11-29T10:54:27.000000Z",
+                      "created_at": "2026-11-29T10:54:27.000000Z",
+                      "updated_at": "2026-11-29T10:54:27.000000Z"
                     }
                   },
                   "referred": {
                     "summary": "Referred to an underwriter",
                     "value": {
-                      "id": "a34cf832-3657-4e3e-8f6e-6c0a71c23492",
+                      "id": "01a226f1-2375-71c4-b917-81a49d8cdb7b",
                       "status": "referred",
                       "customer_id": 2,
                       "application": {
+                        "policy_period": {
+                          "days": 365,
+                          "start_date": "2026-12-06"
+                        },
+                        "coverage": "icc_a",
+                        "valuation_basis": "cf_plus_10",
+                        "deductible": {
+                          "requested": 5000,
+                          "existing": 2500
+                        },
                         "business_activities": "Import and wholesale of consumer electronics",
-                        "estimated_annual_value": 20000000,
-                        "currency": "SAR",
                         "goods_description": "Televisions, monitors and home audio, new, in cartons in full containers",
-                        "estimated_annual_shipments": 40,
-                        "max_value_per_shipment": 1500000,
+                        "packing_type": "Cartons in full containers",
                         "origin_countries": [
                           "CN"
                         ],
@@ -832,45 +1057,79 @@
                         "transport_modes": [
                           "sea"
                         ],
+                        "estimated_annual_value": 20000000,
+                        "currency": "SAR",
+                        "estimated_annual_shipments": 40,
+                        "max_value_per_shipment": 1500000,
+                        "insurance_history": {
+                          "previous_insurer": "Another Insurance Company",
+                          "declined_before": false,
+                          "declined_details": null
+                        },
                         "claims_history": [
                           {
                             "year": 2025,
-                            "amount": 10000
+                            "cause": "Pilferage at port",
+                            "amount_paid": 10000,
+                            "amount_outstanding": 0,
+                            "amount_recovered": 0,
+                            "deductible": null
                           },
                           {
                             "year": 2025,
-                            "amount": 10000
+                            "cause": "Pilferage at port",
+                            "amount_paid": 10000,
+                            "amount_outstanding": 0,
+                            "amount_recovered": 0,
+                            "deductible": null
                           },
                           {
                             "year": 2025,
-                            "amount": 10000
+                            "cause": "Pilferage at port",
+                            "amount_paid": 10000,
+                            "amount_outstanding": 0,
+                            "amount_recovered": 0,
+                            "deductible": null
                           }
-                        ]
+                        ],
+                        "additional_information": "Goods are stored for up to a week at Jeddah port before delivery.",
+                        "applicant_declaration": {
+                          "accepted": true,
+                          "signatory_name": "Sara Alharbi",
+                          "signatory_position": "Operations manager",
+                          "declared_at": "2026-11-29T10:54:27+00:00"
+                        }
                       },
                       "quote": null,
                       "reasons": [
-                        "Three or more claims in the last five years need an underwriter's review."
+                        "Three or more losses in the last five years need an underwriter's review."
                       ],
                       "policy_id": null,
                       "decided_at": null,
-                      "created_at": "2026-11-24T08:42:48.000000Z",
-                      "updated_at": "2026-11-24T08:42:48.000000Z"
+                      "created_at": "2026-11-29T10:54:27.000000Z",
+                      "updated_at": "2026-11-29T10:54:27.000000Z"
                     }
                   },
                   "rejected": {
                     "summary": "Rejected",
                     "value": {
-                      "id": "a34cf832-375b-4ab0-82c0-20dd33440c4e",
+                      "id": "01a226f1-2379-705c-b728-aa03e6d3f528",
                       "status": "rejected",
                       "customer_id": 2,
                       "application": {
+                        "policy_period": {
+                          "days": 365,
+                          "start_date": "2026-12-06"
+                        },
+                        "coverage": "icc_a",
+                        "valuation_basis": "cf_plus_10",
+                        "deductible": {
+                          "requested": 5000,
+                          "existing": 2500
+                        },
                         "business_activities": "Import and wholesale of consumer electronics",
-                        "estimated_annual_value": 20000000,
-                        "currency": "SAR",
                         "goods_description": "Televisions, monitors and home audio, new, in cartons in full containers",
-                        "estimated_annual_shipments": 40,
-                        "max_value_per_shipment": 1500000,
-                        "claims_history": [],
+                        "packing_type": "Cartons in full containers",
                         "origin_countries": [
                           "CN",
                           "KP"
@@ -880,16 +1139,42 @@
                         ],
                         "transport_modes": [
                           "sea"
-                        ]
+                        ],
+                        "estimated_annual_value": 20000000,
+                        "currency": "SAR",
+                        "estimated_annual_shipments": 40,
+                        "max_value_per_shipment": 1500000,
+                        "insurance_history": {
+                          "previous_insurer": "Another Insurance Company",
+                          "declined_before": false,
+                          "declined_details": null
+                        },
+                        "claims_history": [
+                          {
+                            "year": 2024,
+                            "cause": "Water damage to one container",
+                            "amount_paid": 42000,
+                            "amount_outstanding": 0,
+                            "amount_recovered": 6000,
+                            "deductible": 2500
+                          }
+                        ],
+                        "additional_information": "Goods are stored for up to a week at Jeddah port before delivery.",
+                        "applicant_declaration": {
+                          "accepted": true,
+                          "signatory_name": "Sara Alharbi",
+                          "signatory_position": "Operations manager",
+                          "declared_at": "2026-11-29T10:54:27+00:00"
+                        }
                       },
                       "quote": null,
                       "reasons": [
                         "Shipments to or from North Korea cannot be insured."
                       ],
                       "policy_id": null,
-                      "decided_at": "2026-11-24T08:42:48.000000Z",
-                      "created_at": "2026-11-24T08:42:48.000000Z",
-                      "updated_at": "2026-11-24T08:42:48.000000Z"
+                      "decided_at": "2026-11-29T10:54:27.000000Z",
+                      "created_at": "2026-11-29T10:54:27.000000Z",
+                      "updated_at": "2026-11-29T10:54:27.000000Z"
                     }
                   }
                 }
@@ -932,16 +1217,23 @@
                   "$ref": "#/components/schemas/OpenCoverApplication"
                 },
                 "example": {
-                  "id": "a34cf832-34e2-41a9-971f-46d2a0da3f57",
+                  "id": "01a226f1-2370-70d5-a803-f7e26c4d1e50",
                   "status": "approved",
                   "customer_id": 2,
                   "application": {
+                    "policy_period": {
+                      "days": 365,
+                      "start_date": "2026-12-06"
+                    },
+                    "coverage": "icc_a",
+                    "valuation_basis": "cf_plus_10",
+                    "deductible": {
+                      "requested": 5000,
+                      "existing": 2500
+                    },
                     "business_activities": "Import and wholesale of consumer electronics",
-                    "estimated_annual_value": 20000000,
-                    "currency": "SAR",
                     "goods_description": "Televisions, monitors and home audio, new, in cartons in full containers",
-                    "estimated_annual_shipments": 40,
-                    "max_value_per_shipment": 1500000,
+                    "packing_type": "Cartons in full containers",
                     "origin_countries": [
                       "CN"
                     ],
@@ -951,18 +1243,43 @@
                     "transport_modes": [
                       "sea"
                     ],
+                    "estimated_annual_value": 20000000,
+                    "currency": "SAR",
+                    "estimated_annual_shipments": 40,
+                    "max_value_per_shipment": 1500000,
+                    "insurance_history": {
+                      "previous_insurer": "Another Insurance Company",
+                      "declined_before": false,
+                      "declined_details": null
+                    },
                     "claims_history": [
                       {
                         "year": 2024,
-                        "amount": 42000,
-                        "description": "Water damage to one container"
+                        "cause": "Water damage to one container",
+                        "amount_paid": 42000,
+                        "amount_outstanding": 0,
+                        "amount_recovered": 6000,
+                        "deductible": 2500
                       }
-                    ]
+                    ],
+                    "additional_information": "Goods are stored for up to a week at Jeddah port before delivery.",
+                    "applicant_declaration": {
+                      "accepted": true,
+                      "signatory_name": "Sara Alharbi",
+                      "signatory_position": "Operations manager",
+                      "declared_at": "2026-11-29T10:54:27+00:00"
+                    }
                   },
                   "quote": {
                     "insurance_provider": "walaa",
                     "insurance_provider_name": "Walaa Cooperative Insurance",
-                    "valuation_basis": "cif_plus_10",
+                    "policy_period": {
+                      "days": 365,
+                      "start_date": "2026-12-06"
+                    },
+                    "coverage": "icc_a",
+                    "valuation_basis": "cf_plus_10",
+                    "deductible": 5000,
                     "estimated_annual_value_sar": 20000000,
                     "max_value_per_shipment": 1500000,
                     "currency": "SAR",
@@ -974,13 +1291,13 @@
                     "vat": 2250,
                     "total_price": 17250,
                     "price_currency": "SAR",
-                    "valid_until": "2026-12-24"
+                    "valid_until": "2026-12-29"
                   },
                   "reasons": [],
                   "policy_id": null,
-                  "decided_at": "2026-11-24T08:42:48.000000Z",
-                  "created_at": "2026-11-24T08:42:48.000000Z",
-                  "updated_at": "2026-11-24T08:42:48.000000Z"
+                  "decided_at": "2026-11-29T10:54:27.000000Z",
+                  "created_at": "2026-11-29T10:54:27.000000Z",
+                  "updated_at": "2026-11-29T10:54:27.000000Z"
                 }
               }
             }
@@ -1000,7 +1317,7 @@
         "tags": [
           "Policies"
         ],
-        "description": "Accepts the quote of an approved open-cover application. The policy comes back unpaid (`status` `0`, `coverage_confirmed` `false`) with a `payment_link`. Send the customer to that page to pay the deposit. Once the payment succeeds the policy is issued: it gets its policy number, schedule and tax invoice, its year of cover starts that day, and the customer is sent on to your `redirect_url`.\n\nCalling this again for the same application before it is paid returns the same policy, updated.",
+        "description": "Accepts the quote of an approved open-cover application. The policy comes back unpaid (`status` `0`, `coverage_confirmed` `false`) with a `payment_link`. Send the customer to that page to pay the deposit. Once the payment succeeds the policy is issued: it gets its policy number, schedule and tax invoice, its cover starts on the date applied for (or that day, when none was sent), and the customer is sent on to your `redirect_url`.\n\nCalling this again for the same application before it is paid returns the same policy, updated.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1024,7 +1341,7 @@
                 ]
               },
               "example": {
-                "quote_request_id": "a34cf832-34e2-41a9-971f-46d2a0da3f57",
+                "quote_request_id": "01a226f1-2370-70d5-a803-f7e26c4d1e50",
                 "redirect_url": "https://partner.example.com/cargo/policies/policyID"
               }
             }
@@ -1044,7 +1361,7 @@
                   "coverage_confirmed": false,
                   "payment_link": "https://sandbox.yasmina.ai/short/Ab3xK9",
                   "price": 17250,
-                  "start_date": "2026-11-24",
+                  "start_date": "2026-11-29",
                   "provider_policy_id": null,
                   "policy_url": null,
                   "invoice_url": null,
@@ -1053,60 +1370,92 @@
                   "meta_data": {
                     "insurance_provider": "walaa",
                     "customer_id": 2,
-                    "quote_request_id": "a34cf832-34e2-41a9-971f-46d2a0da3f57",
+                    "quote_request_id": "01a226f1-2370-70d5-a803-f7e26c4d1e50",
                     "customer": {
-                      "role": "importer",
+                      "role": "buyer",
                       "address": {
                         "city": "Riyadh",
                         "street": "King Fahd Road",
                         "country": "SA",
                         "district": "Al Olaya",
-                        "postal_code": "13456",
-                        "building_number": "3456"
+                        "postal_code": "16789",
+                        "building_number": "6789"
                       },
                       "contact": {
-                        "name": "Sara Trader",
+                        "name": "Sara Alharbi",
                         "email": "sara@example.com",
-                        "mobile": "+966512345678"
+                        "mobile": "+966500000001"
                       },
-                      "cr_number": "1010123456",
-                      "legal_name": "Sample Trading Company 3456",
-                      "vat_number": null,
-                      "legal_name_ar": "شركة التجارة النموذجية 3456"
+                      "cr_number": "1010456789",
+                      "legal_name": "Sample Trading Company 6789",
+                      "vat_number": "310123456700003",
+                      "legal_name_ar": "شركة التجارة النموذجية 6789"
                     },
                     "application": {
-                      "currency": "SAR",
-                      "claims_history": [
-                        {
-                          "year": 2024,
-                          "amount": 42000,
-                          "description": "Water damage to one container"
-                        }
+                      "policy_period": {
+                        "days": 365,
+                        "start_date": "2026-12-06"
+                      },
+                      "coverage": "icc_a",
+                      "valuation_basis": "cf_plus_10",
+                      "deductible": {
+                        "existing": 2500,
+                        "requested": 5000
+                      },
+                      "business_activities": "Import and wholesale of consumer electronics",
+                      "goods_description": "Televisions, monitors and home audio, new, in cartons in full containers",
+                      "packing_type": "Cartons in full containers",
+                      "origin_countries": [
+                        "CN"
+                      ],
+                      "destination_countries": [
+                        "SA"
                       ],
                       "transport_modes": [
                         "sea"
                       ],
-                      "origin_countries": [
-                        "CN"
-                      ],
-                      "goods_description": "Televisions, monitors and home audio, new, in cartons in full containers",
-                      "business_activities": "Import and wholesale of consumer electronics",
-                      "destination_countries": [
-                        "SA"
-                      ],
                       "estimated_annual_value": 20000000,
+                      "currency": "SAR",
+                      "estimated_annual_shipments": 40,
                       "max_value_per_shipment": 1500000,
-                      "estimated_annual_shipments": 40
+                      "insurance_history": {
+                        "declined_before": false,
+                        "declined_details": null,
+                        "previous_insurer": "Another Insurance Company"
+                      },
+                      "claims_history": [
+                        {
+                          "year": 2024,
+                          "cause": "Water damage to one container",
+                          "deductible": 2500,
+                          "amount_paid": 42000,
+                          "amount_recovered": 6000,
+                          "amount_outstanding": 0
+                        }
+                      ],
+                      "additional_information": "Goods are stored for up to a week at Jeddah port before delivery.",
+                      "applicant_declaration": {
+                        "accepted": true,
+                        "declared_at": "2026-11-29T10:54:27+00:00",
+                        "signatory_name": "Sara Alharbi",
+                        "signatory_position": "Operations manager"
+                      }
                     },
                     "quote": {
                       "vat": 2250,
                       "premium": 15000,
+                      "coverage": "icc_a",
                       "currency": "SAR",
+                      "deductible": 5000,
                       "total_price": 17250,
-                      "valid_until": "2026-12-24",
+                      "valid_until": "2026-12-29",
+                      "policy_period": {
+                        "days": 365,
+                        "start_date": "2026-12-06"
+                      },
                       "price_currency": "SAR",
                       "deposit_premium": 15000,
-                      "valuation_basis": "cif_plus_10",
+                      "valuation_basis": "cf_plus_10",
                       "insurance_provider": "walaa",
                       "max_value_per_shipment": 1500000,
                       "insurance_provider_name": "Walaa Cooperative Insurance",
@@ -1203,69 +1552,101 @@
                     "coverage_confirmed": true,
                     "payment_link": null,
                     "price": 17250,
-                    "start_date": "2026-11-24",
-                    "provider_policy_id": "WAL/MOC/5015742",
-                    "policy_url": "https://sandbox.yasmina.ai/storage/generated-pdfs/cargo/policies/cf96155d-f00a-4a86-a01d-152138f37002.pdf",
-                    "invoice_url": "https://sandbox.yasmina.ai/storage/generated-pdfs/cargo/invoices/b9cd93a4-06ba-4380-b6d7-d90ce0942049.pdf",
-                    "purchased_at": "2026-11-24T08:42:48.000000Z",
+                    "start_date": "2026-12-06",
+                    "provider_policy_id": "WAL/MOC/1597106",
+                    "policy_url": "https://sandbox.yasmina.ai/storage/generated-pdfs/cargo/policies/b747aa5a-4354-4388-8562-babf7b83a10b.pdf",
+                    "invoice_url": "https://sandbox.yasmina.ai/storage/generated-pdfs/cargo/invoices/d29e2a96-fce1-4c30-acdb-4c33331e4225.pdf",
+                    "purchased_at": "2026-11-29T10:54:27.000000Z",
                     "redirect_url": "https://partner.example.com/cargo/policies/4",
                     "meta_data": {
                       "insurance_provider": "walaa",
                       "customer_id": 2,
-                      "quote_request_id": "a34cf832-34e2-41a9-971f-46d2a0da3f57",
+                      "quote_request_id": "01a226f1-2370-70d5-a803-f7e26c4d1e50",
                       "customer": {
-                        "role": "importer",
+                        "role": "buyer",
                         "address": {
                           "city": "Riyadh",
                           "street": "King Fahd Road",
                           "country": "SA",
                           "district": "Al Olaya",
-                          "postal_code": "13456",
-                          "building_number": "3456"
+                          "postal_code": "16789",
+                          "building_number": "6789"
                         },
                         "contact": {
-                          "name": "Sara Trader",
+                          "name": "Sara Alharbi",
                           "email": "sara@example.com",
-                          "mobile": "+966512345678"
+                          "mobile": "+966500000001"
                         },
-                        "cr_number": "1010123456",
-                        "legal_name": "Sample Trading Company 3456",
-                        "vat_number": null,
-                        "legal_name_ar": "شركة التجارة النموذجية 3456"
+                        "cr_number": "1010456789",
+                        "legal_name": "Sample Trading Company 6789",
+                        "vat_number": "310123456700003",
+                        "legal_name_ar": "شركة التجارة النموذجية 6789"
                       },
                       "application": {
-                        "currency": "SAR",
-                        "claims_history": [
-                          {
-                            "year": 2024,
-                            "amount": 42000,
-                            "description": "Water damage to one container"
-                          }
+                        "policy_period": {
+                          "days": 365,
+                          "start_date": "2026-12-06"
+                        },
+                        "coverage": "icc_a",
+                        "valuation_basis": "cf_plus_10",
+                        "deductible": {
+                          "existing": 2500,
+                          "requested": 5000
+                        },
+                        "business_activities": "Import and wholesale of consumer electronics",
+                        "goods_description": "Televisions, monitors and home audio, new, in cartons in full containers",
+                        "packing_type": "Cartons in full containers",
+                        "origin_countries": [
+                          "CN"
+                        ],
+                        "destination_countries": [
+                          "SA"
                         ],
                         "transport_modes": [
                           "sea"
                         ],
-                        "origin_countries": [
-                          "CN"
-                        ],
-                        "goods_description": "Televisions, monitors and home audio, new, in cartons in full containers",
-                        "business_activities": "Import and wholesale of consumer electronics",
-                        "destination_countries": [
-                          "SA"
-                        ],
                         "estimated_annual_value": 20000000,
+                        "currency": "SAR",
+                        "estimated_annual_shipments": 40,
                         "max_value_per_shipment": 1500000,
-                        "estimated_annual_shipments": 40
+                        "insurance_history": {
+                          "declined_before": false,
+                          "declined_details": null,
+                          "previous_insurer": "Another Insurance Company"
+                        },
+                        "claims_history": [
+                          {
+                            "year": 2024,
+                            "cause": "Water damage to one container",
+                            "deductible": 2500,
+                            "amount_paid": 42000,
+                            "amount_recovered": 6000,
+                            "amount_outstanding": 0
+                          }
+                        ],
+                        "additional_information": "Goods are stored for up to a week at Jeddah port before delivery.",
+                        "applicant_declaration": {
+                          "accepted": true,
+                          "declared_at": "2026-11-29T10:54:27+00:00",
+                          "signatory_name": "Sara Alharbi",
+                          "signatory_position": "Operations manager"
+                        }
                       },
                       "quote": {
                         "vat": 2250,
                         "premium": 15000,
+                        "coverage": "icc_a",
                         "currency": "SAR",
+                        "deductible": 5000,
                         "total_price": 17250,
-                        "valid_until": "2026-12-24",
+                        "valid_until": "2026-12-29",
+                        "policy_period": {
+                          "days": 365,
+                          "start_date": "2026-12-06"
+                        },
                         "price_currency": "SAR",
                         "deposit_premium": 15000,
-                        "valuation_basis": "cif_plus_10",
+                        "valuation_basis": "cf_plus_10",
                         "insurance_provider": "walaa",
                         "max_value_per_shipment": 1500000,
                         "insurance_provider_name": "Walaa Cooperative Insurance",
@@ -1274,13 +1655,13 @@
                         "estimated_annual_value_sar": 20000000,
                         "max_value_per_shipment_sar": 1500000
                       },
-                      "cover_start": "2026-11-24",
-                      "cover_end": "2027-11-23"
+                      "cover_start": "2026-12-06",
+                      "cover_end": "2027-12-05"
                     },
                     "declarations": {
                       "count": 1,
-                      "insured_amount_sar": 220000,
-                      "premium": 660
+                      "insured_amount_sar": 231000,
+                      "premium": 693
                     }
                   }
                 ]
@@ -1309,7 +1690,7 @@
             }
           }
         ],
-        "description": "The policy as it stands now. While it is unpaid it carries the `payment_link`. Once it is paid for and issued, `coverage_confirmed` is `true`, `provider_policy_id` is the policy number, `policy_url` and `invoice_url` are the policy schedule and the tax invoice, and `meta_data.cover_start` and `meta_data.cover_end` are the year it runs for. `declarations` totals the shipments covered under it.",
+        "description": "The policy as it stands now. While it is unpaid it carries the `payment_link`. Once it is paid for and issued, `coverage_confirmed` is `true`, `provider_policy_id` is the policy number, `policy_url` and `invoice_url` are the policy schedule and the tax invoice, and `meta_data.cover_start` and `meta_data.cover_end` are the period it runs for. `declarations` totals the shipments covered under it.",
         "responses": {
           "200": {
             "description": "The policy",
@@ -1324,69 +1705,101 @@
                   "coverage_confirmed": true,
                   "payment_link": null,
                   "price": 17250,
-                  "start_date": "2026-11-24",
-                  "provider_policy_id": "WAL/MOC/5015742",
-                  "policy_url": "https://sandbox.yasmina.ai/storage/generated-pdfs/cargo/policies/cf96155d-f00a-4a86-a01d-152138f37002.pdf",
-                  "invoice_url": "https://sandbox.yasmina.ai/storage/generated-pdfs/cargo/invoices/b9cd93a4-06ba-4380-b6d7-d90ce0942049.pdf",
-                  "purchased_at": "2026-11-24T08:42:48.000000Z",
+                  "start_date": "2026-12-06",
+                  "provider_policy_id": "WAL/MOC/1597106",
+                  "policy_url": "https://sandbox.yasmina.ai/storage/generated-pdfs/cargo/policies/b747aa5a-4354-4388-8562-babf7b83a10b.pdf",
+                  "invoice_url": "https://sandbox.yasmina.ai/storage/generated-pdfs/cargo/invoices/d29e2a96-fce1-4c30-acdb-4c33331e4225.pdf",
+                  "purchased_at": "2026-11-29T10:54:27.000000Z",
                   "redirect_url": "https://partner.example.com/cargo/policies/4",
                   "meta_data": {
                     "insurance_provider": "walaa",
                     "customer_id": 2,
-                    "quote_request_id": "a34cf832-34e2-41a9-971f-46d2a0da3f57",
+                    "quote_request_id": "01a226f1-2370-70d5-a803-f7e26c4d1e50",
                     "customer": {
-                      "role": "importer",
+                      "role": "buyer",
                       "address": {
                         "city": "Riyadh",
                         "street": "King Fahd Road",
                         "country": "SA",
                         "district": "Al Olaya",
-                        "postal_code": "13456",
-                        "building_number": "3456"
+                        "postal_code": "16789",
+                        "building_number": "6789"
                       },
                       "contact": {
-                        "name": "Sara Trader",
+                        "name": "Sara Alharbi",
                         "email": "sara@example.com",
-                        "mobile": "+966512345678"
+                        "mobile": "+966500000001"
                       },
-                      "cr_number": "1010123456",
-                      "legal_name": "Sample Trading Company 3456",
-                      "vat_number": null,
-                      "legal_name_ar": "شركة التجارة النموذجية 3456"
+                      "cr_number": "1010456789",
+                      "legal_name": "Sample Trading Company 6789",
+                      "vat_number": "310123456700003",
+                      "legal_name_ar": "شركة التجارة النموذجية 6789"
                     },
                     "application": {
-                      "currency": "SAR",
-                      "claims_history": [
-                        {
-                          "year": 2024,
-                          "amount": 42000,
-                          "description": "Water damage to one container"
-                        }
+                      "policy_period": {
+                        "days": 365,
+                        "start_date": "2026-12-06"
+                      },
+                      "coverage": "icc_a",
+                      "valuation_basis": "cf_plus_10",
+                      "deductible": {
+                        "existing": 2500,
+                        "requested": 5000
+                      },
+                      "business_activities": "Import and wholesale of consumer electronics",
+                      "goods_description": "Televisions, monitors and home audio, new, in cartons in full containers",
+                      "packing_type": "Cartons in full containers",
+                      "origin_countries": [
+                        "CN"
+                      ],
+                      "destination_countries": [
+                        "SA"
                       ],
                       "transport_modes": [
                         "sea"
                       ],
-                      "origin_countries": [
-                        "CN"
-                      ],
-                      "goods_description": "Televisions, monitors and home audio, new, in cartons in full containers",
-                      "business_activities": "Import and wholesale of consumer electronics",
-                      "destination_countries": [
-                        "SA"
-                      ],
                       "estimated_annual_value": 20000000,
+                      "currency": "SAR",
+                      "estimated_annual_shipments": 40,
                       "max_value_per_shipment": 1500000,
-                      "estimated_annual_shipments": 40
+                      "insurance_history": {
+                        "declined_before": false,
+                        "declined_details": null,
+                        "previous_insurer": "Another Insurance Company"
+                      },
+                      "claims_history": [
+                        {
+                          "year": 2024,
+                          "cause": "Water damage to one container",
+                          "deductible": 2500,
+                          "amount_paid": 42000,
+                          "amount_recovered": 6000,
+                          "amount_outstanding": 0
+                        }
+                      ],
+                      "additional_information": "Goods are stored for up to a week at Jeddah port before delivery.",
+                      "applicant_declaration": {
+                        "accepted": true,
+                        "declared_at": "2026-11-29T10:54:27+00:00",
+                        "signatory_name": "Sara Alharbi",
+                        "signatory_position": "Operations manager"
+                      }
                     },
                     "quote": {
                       "vat": 2250,
                       "premium": 15000,
+                      "coverage": "icc_a",
                       "currency": "SAR",
+                      "deductible": 5000,
                       "total_price": 17250,
-                      "valid_until": "2026-12-24",
+                      "valid_until": "2026-12-29",
+                      "policy_period": {
+                        "days": 365,
+                        "start_date": "2026-12-06"
+                      },
                       "price_currency": "SAR",
                       "deposit_premium": 15000,
-                      "valuation_basis": "cif_plus_10",
+                      "valuation_basis": "cf_plus_10",
                       "insurance_provider": "walaa",
                       "max_value_per_shipment": 1500000,
                       "insurance_provider_name": "Walaa Cooperative Insurance",
@@ -1395,13 +1808,13 @@
                       "estimated_annual_value_sar": 20000000,
                       "max_value_per_shipment_sar": 1500000
                     },
-                    "cover_start": "2026-11-24",
-                    "cover_end": "2027-11-23"
+                    "cover_start": "2026-12-06",
+                    "cover_end": "2027-12-05"
                   },
                   "declarations": {
                     "count": 1,
-                    "insured_amount_sar": 220000,
-                    "premium": 660
+                    "insured_amount_sar": 231000,
+                    "premium": 693
                   }
                 }
               }
@@ -1892,11 +2305,16 @@
                 "type": "string",
                 "description": "Two-letter country code, one of the `countries` values. ",
                 "example": "SA"
+              },
+              "po_box": {
+                "type": "string",
+                "description": "P.O. Box number."
               }
             }
           },
           "role": {
-            "type": "string"
+            "type": "string",
+            "description": "The business's insurable interest in the cargo."
           },
           "vat_number": {
             "type": "string",
@@ -2043,24 +2461,20 @@
           },
           "invoice_value": {
             "type": "number",
-            "description": "The value of the goods on the commercial invoice, in `currency`.",
+            "description": "The price of the goods on the commercial invoice, without the freight, in `currency`.",
             "example": 250000
           },
           "currency": {
             "type": "string",
-            "description": "The currency of the invoice, freight and other costs. One of the `currencies` values from Get the options."
+            "description": "The currency of the invoice and the freight. One of the `currencies` values from Get the options."
           },
           "freight": {
             "type": "number",
             "description": "Freight cost, in `currency`."
           },
-          "other_costs": {
-            "type": "number",
-            "description": "Other costs to deliver the goods, in `currency`."
-          },
           "insured_amount": {
             "type": "number",
-            "description": "The amount to insure, in `currency`. Leave it out to insure the shipment's value on the policy's `valuation_basis`."
+            "description": "The amount to insure, in `currency`. Leave it out to insure the shipment on the policy's `valuation_basis`."
           },
           "incoterm": {
             "type": "string",
@@ -2151,10 +2565,33 @@
             "type": "string",
             "example": "Walaa Cooperative Insurance"
           },
+          "policy_period": {
+            "type": "object",
+            "description": "The period the cover is offered for.",
+            "properties": {
+              "days": {
+                "type": "integer"
+              },
+              "start_date": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              }
+            }
+          },
+          "coverage": {
+            "type": "string",
+            "description": "The coverage the terms are for.",
+            "example": "icc_a"
+          },
           "valuation_basis": {
             "type": "string",
-            "description": "What a declared shipment is insured for when it names no amount. `cif_plus_10`: the invoice value plus freight and other costs, plus 10%.",
-            "example": "cif_plus_10"
+            "description": "What a declared shipment is insured for when it names no amount. `cf_plus_10`: its invoice value plus freight, plus 10%. `fob_plus_20`: its invoice value plus 20%.",
+            "example": "cf_plus_10"
+          },
+          "deductible": {
+            "type": "number",
+            "description": "The deductible that applies to each claim, in `currency`."
           },
           "estimated_annual_value_sar": {
             "type": "number"
@@ -2202,7 +2639,7 @@
             "description": "The last day the quote can be accepted."
           }
         },
-        "description": "The terms of the open cover. `premium`, `vat` and `total_price` are the deposit paid to start the policy. The policy runs for one year from the day it is issued. `null` unless the application is approved."
+        "description": "The terms of the open cover. `premium`, `vat` and `total_price` are the deposit paid to start the policy. `null` unless the application is approved."
       },
       "OpenCoverApplication": {
         "type": "object",
@@ -2228,23 +2665,78 @@
             "type": "object",
             "description": "The application as you sent it.",
             "properties": {
+              "policy_period": {
+                "type": "object",
+                "description": "How long the cover is asked for.",
+                "properties": {
+                  "days": {
+                    "type": "integer",
+                    "description": "The number of days the cover runs.",
+                    "minimum": 1,
+                    "maximum": 365
+                  },
+                  "start_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "The first day of cover, today or later. Leave it out while it is not known: the cover then starts the day the policy is issued.",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "days"
+                ]
+              },
+              "coverage": {
+                "type": "string",
+                "description": "The coverage requested. One of the `coverages` values from Get the options: `icc_a` (all risks), `icc_b` (named perils) or `icc_c` (basic perils).",
+                "enum": [
+                  "icc_a",
+                  "icc_b",
+                  "icc_c"
+                ]
+              },
+              "valuation_basis": {
+                "type": "string",
+                "description": "What a declared shipment is insured for when it names no amount. `cf_plus_10`: its invoice value plus freight, plus 10%. `fob_plus_20`: its invoice value plus 20%.",
+                "enum": [
+                  "cf_plus_10",
+                  "fob_plus_20"
+                ]
+              },
+              "deductible": {
+                "type": "object",
+                "description": "What the customer bears of each claim, in `currency`.",
+                "properties": {
+                  "requested": {
+                    "type": "number",
+                    "description": "The deductible asked for. `0` for none.",
+                    "minimum": 0
+                  },
+                  "existing": {
+                    "type": "number",
+                    "description": "The deductible on the business's current policy, if it has one.",
+                    "minimum": 0,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "requested"
+                ]
+              },
               "business_activities": {
                 "type": "string",
                 "description": "What the business does.",
                 "maxLength": 1000
               },
-              "estimated_annual_value": {
-                "type": "number",
-                "description": "The total value the business expects to ship in the year, in `currency`. Above zero."
-              },
-              "currency": {
-                "type": "string",
-                "description": "The currency of every amount in the application. One of the `currencies` values from Get the options."
-              },
               "goods_description": {
                 "type": "string",
                 "description": "A detailed description of the goods to be insured.",
                 "maxLength": 2000
+              },
+              "packing_type": {
+                "type": "string",
+                "description": "How the goods are packed, in the customer's words.",
+                "maxLength": 500
               },
               "origin_countries": {
                 "type": "array",
@@ -2279,6 +2771,14 @@
                   ]
                 }
               },
+              "estimated_annual_value": {
+                "type": "number",
+                "description": "The total value the business expects to ship in the year, in `currency`. Above zero."
+              },
+              "currency": {
+                "type": "string",
+                "description": "The currency of every amount in the application. One of the `currencies` values from Get the options."
+              },
               "estimated_annual_shipments": {
                 "type": "integer",
                 "description": "How many shipments the business expects to make in the year.",
@@ -2288,31 +2788,110 @@
                 "type": "number",
                 "description": "The most any one shipment will be worth, in `currency`. It becomes the policy's limit per shipment."
               },
+              "insurance_history": {
+                "type": "object",
+                "description": "The business's cargo insurance so far.",
+                "properties": {
+                  "previous_insurer": {
+                    "type": "string",
+                    "description": "Its current or last cargo insurer. Leave it out when it was never insured.",
+                    "maxLength": 255,
+                    "nullable": true
+                  },
+                  "declined_before": {
+                    "type": "boolean",
+                    "description": "Whether an insurer ever refused to insure the business."
+                  },
+                  "declined_details": {
+                    "type": "string",
+                    "description": "What happened. Required when `declined_before` is `true`.",
+                    "maxLength": 1000,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "declined_before"
+                ]
+              },
               "claims_history": {
                 "type": "array",
-                "description": "The cargo claims of the last five years. Send an empty list when there were none.",
+                "description": "The losses of the last five years, one entry each. Send an empty list when there were none.",
                 "items": {
                   "type": "object",
                   "properties": {
                     "year": {
                       "type": "integer",
-                      "description": "The year of the claim, within the last five years."
+                      "description": "The year of the loss, within the last five years."
                     },
-                    "amount": {
-                      "type": "number",
-                      "description": "The amount claimed, in `currency`."
-                    },
-                    "description": {
+                    "cause": {
                       "type": "string",
                       "description": "What happened.",
                       "maxLength": 500
+                    },
+                    "amount_paid": {
+                      "type": "number",
+                      "description": "What the insurer paid, in `currency`.",
+                      "minimum": 0
+                    },
+                    "amount_outstanding": {
+                      "type": "number",
+                      "description": "What is still open, in `currency`. `0` when left out.",
+                      "minimum": 0
+                    },
+                    "amount_recovered": {
+                      "type": "number",
+                      "description": "What the insurer got back afterwards, in `currency`. `0` when left out.",
+                      "minimum": 0
+                    },
+                    "deductible": {
+                      "type": "number",
+                      "description": "The deductible that applied to this loss.",
+                      "minimum": 0,
+                      "nullable": true
                     }
                   },
                   "required": [
                     "year",
-                    "amount"
+                    "cause",
+                    "amount_paid"
                   ]
                 }
+              },
+              "additional_information": {
+                "type": "string",
+                "description": "Anything else the insurance company should know.",
+                "maxLength": 2000,
+                "nullable": true
+              },
+              "applicant_declaration": {
+                "type": "object",
+                "description": "The customer's declaration that the answers are true and complete and will form part of the contract.",
+                "properties": {
+                  "accepted": {
+                    "type": "boolean",
+                    "description": "Must be `true`."
+                  },
+                  "signatory_name": {
+                    "type": "string",
+                    "description": "Who makes the declaration.",
+                    "maxLength": 255
+                  },
+                  "signatory_position": {
+                    "type": "string",
+                    "description": "Their position in the business.",
+                    "maxLength": 255
+                  },
+                  "declared_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the declaration was made."
+                  }
+                },
+                "required": [
+                  "accepted",
+                  "signatory_name",
+                  "signatory_position"
+                ]
               }
             }
           },
@@ -2383,7 +2962,7 @@
           "start_date": {
             "type": "string",
             "format": "date",
-            "description": "The first day of cover: the day the policy was issued."
+            "description": "The first day of cover."
           },
           "provider_policy_id": {
             "type": "string",
@@ -2438,13 +3017,13 @@
                 "type": "string",
                 "format": "date",
                 "nullable": true,
-                "description": "The first day of cover. `null` until the policy is issued."
+                "description": "The first day of cover: the start date applied for, or the day the policy was issued when none was sent or it had passed. `null` until the policy is issued."
               },
               "cover_end": {
                 "type": "string",
                 "format": "date",
                 "nullable": true,
-                "description": "The last day of cover, one year after it starts. `null` until the policy is issued."
+                "description": "The last day of cover, `policy_period.days` days after it starts. `null` until the policy is issued."
               }
             }
           },

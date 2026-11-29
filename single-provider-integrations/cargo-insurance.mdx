@@ -1,6 +1,6 @@
 ---
 title: 'Cargo Insurance'
-description: 'Run a marine open cover: one annual policy that your customers declare their shipments under.'
+description: 'Run a marine open cover: one policy that your customers declare their shipments under.'
 icon: 'ship'
 ---
 
@@ -9,13 +9,13 @@ Ask your account manager to enable Cargo Insurance for your client. To try every
 </Info>
 
 ## Introduction
-This guide walks you through the Cargo Insurance APIs. They cover a business's goods in transit by sea, air or land under a **marine open cover**: a one-year policy for a business that ships regularly. The business answers the insurance company's questions once, pays a deposit to start the policy, then declares each shipment under it and gets a certificate for it straight away.
+This guide walks you through the Cargo Insurance APIs. They cover a business's goods in transit by sea, air or land under a **marine open cover**: a policy of up to a year for a business that ships regularly. The business fills in the insurance company's proposal form once, pays a deposit to start the policy, then declares each shipment under it and gets a certificate for it straight away.
 
 ### Basic Journey
 1. **Authorize**: Get an access token to authenticate all API requests.
-2. **Get the options**: Fetch the values your forms offer: transport modes, currencies, countries and the rest.
+2. **Get the options**: Fetch the values your forms offer: transport modes, coverages, currencies, countries and the rest.
 3. **Register the customer**: Register the business by its commercial registration (CR) number.
-4. **Apply for open cover**: Send the business's answers. The decision is approved, referred or rejected.
+4. **Apply for open cover**: Send the business's answers to the proposal form. The decision is approved, referred or rejected.
 5. **Issue the policy**: Accept the approved quote. The policy comes back with a payment link.
 6. **Payment**: The customer pays the deposit, and the policy is issued with its schedule and tax invoice.
 7. **Declare shipments**: Declare each shipment under the policy and get its certificate.
@@ -31,7 +31,7 @@ Every path below is under `/api/v1/cargo`.
 
 The [Get the options API](/cargo-api-reference/options/get-the-options) returns every list of values the other endpoints accept, each entry with the `value` to send and a `label` to show:
 
-`customer_roles`, `transport_modes`, `goods_categories`, `packaging`, `conditions`, `characteristics`, `incoterms`, `insurance_arranged_by`, `currencies` and `countries`.
+`customer_roles`, `transport_modes`, `coverages`, `valuation_bases`, `goods_categories`, `packaging`, `conditions`, `characteristics`, `incoterms`, `insurance_arranged_by`, `currencies` and `countries`.
 
 Build your dropdowns from this response instead of hard-coding them, so a new value reaches your users without a release on your side.
 
@@ -39,12 +39,12 @@ Build your dropdowns from this response instead of hard-coding them, so a new va
 
 ### Register a customer
 
-The customer is the business the cargo is insured for. The [Register a customer API](/cargo-api-reference/customers/register-a-customer) takes its 10-digit CR number, its role in the trade and a contact person:
+The customer is the business the cargo is insured for. The [Register a customer API](/cargo-api-reference/customers/register-a-customer) takes its 10-digit CR number, its insurable interest in the cargo and a contact person:
 
 ```json
 {
   "cr_number": "1010456789",
-  "role": "importer",
+  "role": "buyer",
   "vat_number": "310123456700003",
   "contact": {
     "name": "Sara Alharbi",
@@ -59,43 +59,127 @@ The CR number is checked against the commercial registry:
 - **The registry knows the business.** Its legal name and address come from the registry, and the customer's `verification.status` is `verified`. You do not need to ask your user for them.
 - **The registry has no record.** The call answers `400` with code `40031`. Ask your user for the legal name and address and send the call again with `legal_name` and `address` (`street` and `city` at least). The customer is kept as entered, with `verification.status` `unverified`.
 
+`role` is the capacity the business buys the insurance in:
+
+| `role` | Meaning |
+| --- | --- |
+| `buyer` | It is buying the goods. |
+| `seller` | It is selling the goods. |
+| `owner` | It owns the goods. |
+| `freight_forwarder` | It arranges the transport for someone else. |
+| `other` | Any other interest. |
+
+An `address` you send can carry a `po_box` beside `street`, `city` and `postal_code`.
+
 Registering a CR number you already registered updates that customer and answers `200` instead of `201`. Keep the customer's `id`: every application names it as `customer_id`.
 
 ## Apply for open cover
 
-The [Apply for open cover API](/cargo-api-reference/open-cover/apply-for-open-cover) asks for the policy. It carries the business's answers to the insurance company's questions:
+The [Apply for open cover API](/cargo-api-reference/open-cover/apply-for-open-cover) asks for the policy. It carries the business's answers to the insurance company's proposal form.
+
+**The cover asked for**
+
+| Question | Field | Value |
+| --- | --- | --- |
+| How long should the cover run? | `policy_period.days` | A whole number of days, 1 to 365 |
+| From which day? | `policy_period.start_date` | Optional, today or later. Leave it out while it is not known: the cover then starts the day the policy is issued |
+| Which coverage? | `coverage` | `icc_a`, `icc_b` or `icc_c` |
+| On what basis are shipments valued? | `valuation_basis` | `cf_plus_10` or `fob_plus_20` |
+| What deductible? | `deductible.requested` | An amount per claim, in `currency`; `0` for none |
+| | `deductible.existing` | Optional: the deductible on the business's current policy |
+
+**The business and its goods**
 
 | Question | Field | Value |
 | --- | --- | --- |
 | What does the business do? | `business_activities` | Text |
-| How much will it ship in the year? | `estimated_annual_value` | An amount, in `currency` |
 | What goods are to be insured? | `goods_description` | Text, as detailed as the customer can make it |
+| How are they packed? | `packing_type` | Text |
 | Where do the goods come from? | `origin_countries` | A list of `countries` values |
 | Where do they go? | `destination_countries` | A list of `countries` values |
 | How do they travel? | `transport_modes` | A list of `sea`, `air`, `land` |
+| How much will it ship in the year? | `estimated_annual_value` | An amount, in `currency` |
 | How many shipments in the year? | `estimated_annual_shipments` | A whole number |
 | What is the most one shipment will be worth? | `max_value_per_shipment` | An amount, in `currency` |
-| What claims were made in the last five years? | `claims_history` | A list of `year`, `amount` and an optional `description`; an empty list when there were none |
 
-Every question has to be answered. `currency` is one of the `currencies` values and applies to every amount in the application.
+**Its insurance record**
+
+| Question | Field | Value |
+| --- | --- | --- |
+| Who insures its cargo now, or did last? | `insurance_history.previous_insurer` | Optional text; leave it out when it was never insured |
+| Was it ever declined insurance? | `insurance_history.declined_before` | `true` or `false` |
+| | `insurance_history.declined_details` | Text, required when `declined_before` is `true` |
+| What losses did it have in the last five years? | `claims_history` | A list with one entry per loss; an empty list when there were none |
+| Anything else the insurer should know? | `additional_information` | Optional text |
+
+Each entry of `claims_history` has the `year`, the `cause`, the `amount_paid`, and optionally the `amount_outstanding` (still open), the `amount_recovered` (got back afterwards) and the `deductible` that applied.
+
+**The declaration**
+
+The form ends with the customer declaring that the answers are true and complete and will form part of the contract. Show that statement to the customer and send:
+
+| Field | Value |
+| --- | --- |
+| `applicant_declaration.accepted` | `true`. Anything else is refused |
+| `applicant_declaration.signatory_name` | Who makes the declaration |
+| `applicant_declaration.signatory_position` | Their position in the business |
+
+`currency` is one of the `currencies` values and applies to every amount in the application.
 
 ```json
 {
   "customer_id": 2,
+  "policy_period": { "days": 365, "start_date": "2026-12-06" },
+  "coverage": "icc_a",
+  "valuation_basis": "cf_plus_10",
+  "deductible": { "requested": 5000, "existing": 2500 },
   "business_activities": "Import and wholesale of consumer electronics",
-  "estimated_annual_value": 20000000,
-  "currency": "SAR",
   "goods_description": "Televisions, monitors and home audio, new, in cartons in full containers",
+  "packing_type": "Cartons in full containers",
   "origin_countries": ["CN"],
   "destination_countries": ["SA"],
   "transport_modes": ["sea"],
+  "estimated_annual_value": 20000000,
+  "currency": "SAR",
   "estimated_annual_shipments": 40,
   "max_value_per_shipment": 1500000,
+  "insurance_history": {
+    "previous_insurer": "Another Insurance Company",
+    "declined_before": false
+  },
   "claims_history": [
-    { "year": 2024, "amount": 42000, "description": "Water damage to one container" }
-  ]
+    {
+      "year": 2024,
+      "cause": "Water damage to one container",
+      "amount_paid": 42000,
+      "amount_outstanding": 0,
+      "amount_recovered": 6000,
+      "deductible": 2500
+    }
+  ],
+  "additional_information": "Goods are stored for up to a week at Jeddah port before delivery.",
+  "applicant_declaration": {
+    "accepted": true,
+    "signatory_name": "Sara Alharbi",
+    "signatory_position": "Operations manager"
+  }
 }
 ```
+
+### Coverage and basis of valuation
+
+| `coverage` | Meaning |
+| --- | --- |
+| `icc_a` | All risks (Institute Cargo Clauses A) |
+| `icc_b` | Named perils (Institute Cargo Clauses B) |
+| `icc_c` | Basic perils (Institute Cargo Clauses C) |
+
+The basis of valuation sets what each declared shipment is insured for when the shipment names no amount of its own:
+
+| `valuation_basis` | A shipment is insured for | Goods 200,000, freight 10,000 |
+| --- | --- | --- |
+| `cf_plus_10` | C&F + 10%: its `invoice_value` plus `freight`, plus 10% | 231,000 |
+| `fob_plus_20` | FOB + 20%: its `invoice_value` plus 20% | 240,000 |
 
 ### Approved, referred or rejected
 
@@ -113,14 +197,17 @@ An approved application looks like this:
 
 ```json
 {
-  "id": "a34cf832-34e2-41a9-971f-46d2a0da3f57",
+  "id": "01a226f1-2370-70d5-a803-f7e26c4d1e50",
   "status": "approved",
   "customer_id": 2,
   "application": { "…": "as you sent it" },
   "quote": {
     "insurance_provider": "walaa",
     "insurance_provider_name": "Walaa Cooperative Insurance",
-    "valuation_basis": "cif_plus_10",
+    "policy_period": { "days": 365, "start_date": "2026-12-06" },
+    "coverage": "icc_a",
+    "valuation_basis": "cf_plus_10",
+    "deductible": 5000,
     "estimated_annual_value_sar": 20000000,
     "max_value_per_shipment": 1500000,
     "currency": "SAR",
@@ -132,7 +219,7 @@ An approved application looks like this:
     "vat": 2250,
     "total_price": 17250,
     "price_currency": "SAR",
-    "valid_until": "2026-12-24"
+    "valid_until": "2026-12-29"
   },
   "reasons": [],
   "policy_id": null
@@ -143,7 +230,8 @@ An approved application looks like this:
 | --- | --- |
 | `declaration_rate_percent` | The rate every declared shipment is charged at, as a percentage of its insured amount. |
 | `max_value_per_shipment` | The limit per shipment. A declared shipment above it is referred. |
-| `valuation_basis` | What a declared shipment is insured for when it names no amount. `cif_plus_10` is the invoice value plus freight and other costs, plus 10%. |
+| `policy_period`, `coverage`, `valuation_basis` | The period, coverage and basis of valuation the cover is offered on. |
+| `deductible` | The deductible that applies to each claim, in `currency`. |
 | `estimated_annual_premium` | What the estimated annual value would cost at that rate, in SAR. |
 | `deposit_premium` | The part of it paid up front to start the policy. |
 | `premium`, `vat`, `total_price` | The deposit, its VAT, and what the customer pays now. |
@@ -154,7 +242,7 @@ The [Issue a policy API](/cargo-api-reference/policies/issue-a-policy) accepts t
 
 ```json
 {
-  "quote_request_id": "a34cf832-34e2-41a9-971f-46d2a0da3f57",
+  "quote_request_id": "01a226f1-2370-70d5-a803-f7e26c4d1e50",
   "redirect_url": "https://partner.example.com/cargo/policies/policyID"
 }
 ```
@@ -185,14 +273,14 @@ After payment, [Read the policy](/cargo-api-reference/policies/read-a-policy):
   "coverage_confirmed": true,
   "payment_link": null,
   "price": 17250,
-  "start_date": "2026-11-24",
+  "start_date": "2026-12-06",
   "provider_policy_id": "WAL/MOC/5015742",
   "policy_url": "https://sandbox.yasmina.ai/storage/generated-pdfs/cargo/policies/….pdf",
   "invoice_url": "https://sandbox.yasmina.ai/storage/generated-pdfs/cargo/invoices/….pdf",
-  "purchased_at": "2026-11-24T08:42:48.000000Z",
+  "purchased_at": "2026-11-29T10:54:27.000000Z",
   "meta_data": {
-    "cover_start": "2026-11-24",
-    "cover_end": "2027-11-23",
+    "cover_start": "2026-12-06",
+    "cover_end": "2027-12-05",
     "…": "the customer, the application and the quote the policy was issued from"
   },
   "declarations": { "count": 0, "insured_amount_sar": 0, "premium": 0 }
@@ -203,7 +291,7 @@ After payment, [Read the policy](/cargo-api-reference/policies/read-a-policy):
 | --- | --- |
 | `coverage_confirmed` | `true` once the policy is paid for and issued. **Tell the customer the cover is in place only when this is `true`.** |
 | `provider_policy_id` | The insurance company's policy number. |
-| `meta_data.cover_start`, `meta_data.cover_end` | The policy period: one year from the day the policy is issued. Both are `null` until then. |
+| `meta_data.cover_start`, `meta_data.cover_end` | The policy period: `policy_period.days` days from `policy_period.start_date`, or from the day the policy is issued when no start date was sent or it has passed. Both are `null` until the policy is issued. |
 | `policy_url` | The policy schedule (PDF). |
 | `invoice_url` | The tax invoice (PDF). |
 | `payment_link` | `null` once the policy is issued. |
@@ -239,7 +327,7 @@ A declaration describes one shipment: the goods, the route, the value and the do
 }
 ```
 
-**The insured amount.** Leave `insured_amount` out and the shipment is insured on the policy's `valuation_basis`: the invoice value plus `freight` and `other_costs`, plus 10%. Send `insured_amount` to insure a different amount. The invoice can be in any of the `currencies`; the premium is always in SAR.
+**The insured amount.** Leave `insured_amount` out and the shipment is insured on the policy's [basis of valuation](#coverage-and-basis-of-valuation). Send `insured_amount` to insure a different amount. `invoice_value` is the price of the goods without the freight. The invoice can be in any of the `currencies`; the premium is always in SAR.
 
 The declaration's `status` says what happened:
 
@@ -262,7 +350,7 @@ In Sandbox the commercial registry and the insurance company are simulated, so y
 | A verified customer | Any 10-digit `cr_number` that does not end in `000`. The legal name and address are sample values. |
 | `40031`, the registry has no record | A `cr_number` ending in `000`, without `legal_name` and `address`. |
 | An approved application | An application with none of the conditions below. |
-| A referred application | An `estimated_annual_value` above 100,000,000 SAR, a `max_value_per_shipment` above 5,000,000 SAR, or three or more entries in `claims_history`. |
+| A referred application | An `estimated_annual_value` above 100,000,000 SAR, a `max_value_per_shipment` above 5,000,000 SAR, three or more entries in `claims_history`, or `insurance_history.declined_before` set to `true`. |
 | A rejected application | `KP` among `origin_countries` or `destination_countries`. |
 | A referred declaration | A shipment above the policy's limit per shipment, an origin country, destination country or transport mode that is not on the policy, or `hazardous` among `goods.characteristics`. |
 | A rejected declaration | `KP` as the origin or destination country, or `arms_and_ammunition` as the goods category. |
