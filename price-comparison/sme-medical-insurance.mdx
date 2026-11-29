@@ -19,8 +19,8 @@ Using our secure and reliable endpoints, you'll be able to request and manage po
 ### Basic Journey
 1. **Authorize**: Get an access token to authenticate all API requests.
 2. **Create a Company**: Register the SME that will provide medical insurance for its employees.
-3. **Fetch the Employees**: Get the employees registered under the company.
-4. **Edit the Employees**: Change the list as needed, each employee with the tier they want.
+3. **Fetch the Employees**: Optionally, get the employees registered under the company to start from. Nothing is saved.
+4. **Save the Employees**: Send the list to cover, each employee with the tier they want.
 5. **Health Declarations**: Get the declaration questions, download a printable form, and submit every employee's answers under one consent.
 6. **Get Prices**: One request prices those employees with every insurance provider at once.
 7. **Issue the Policy**: Pick a quote and issue the company's policy from it.
@@ -145,7 +145,7 @@ Coverage values can either be a number (the amount), or a boolean (whether it's 
 ## Employees
 
 ### Fetch the employees
-The [Fetch employees API](/medical-api-reference/employees/fetch-the-employees) fills the company's employee list with the employees registered under the company, each on class `C`. It replaces the list, so fetch first and edit afterwards.
+The [Fetch employees API](/medical-api-reference/employees/fetch-the-employees) returns the employees registered under the company, each on class `C`. It saves nothing: show the result to your user, let them choose and edit, then save the list in the next step.
 
 ### Edit the employees
 The [Employees API](/medical-api-reference/employees/save-the-employees) holds the company's employee list: who is covered, their dependents, and the tier each has picked. It prices nothing. Send the whole list; each call replaces the one before, and you can read it back at any time. A company can buy a policy for up to 250 employees; their dependents do not count. A longer list is refused with `40024`. Once the company's policy is paid and in force the limit no longer applies: the list can grow past 250, and the new people join through an [addition](#add-employees-after-purchase).

@@ -455,7 +455,7 @@
     "/companies/{companyId}/employees/fetch": {
       "post": {
         "summary": "Fetch the employees",
-        "description": "Fills the company's employee list with the employees registered under the company, so you start from the company's current headcount instead of typing it in. It replaces the list; edit it afterwards with Save the employees. Every fetched employee starts on the `basic` tier with no dependents.",
+        "description": "Returns the employees registered under the company, so you start from the company's current headcount instead of typing it in. Nothing is saved: the company's list stays as it is. Show the result to your user, let them choose and edit, then send the list with [Save the employees](/medical-api-reference/employees/save-the-employees). Every fetched employee comes on class `C` with no dependents.",
         "tags": [
           "Employees"
         ],
@@ -471,7 +471,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The company's employee list",
+            "description": "The employees registered under the company. Not saved.",
             "content": {
               "application/json": {
                 "schema": {
