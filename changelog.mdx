@@ -3,6 +3,10 @@ title: 'Changelog'
 icon: 'clock-rotate-left'
 ---
 
+<Update label="30th November 2026" tags={["SME Medical", "APIs", "Docs"]}>
+	**A fifth SME medical class: `Basic`.** Every insurance company now sells five classes. From the lowest premium to the highest they are `Basic`, `C`, `B`, `A` and `VIP`. `Basic` appears wherever the classes do: as a key of `categories` and `translations` in the [Categories API](/medical-api-reference/products/list-categories), as an employee's `category` on [Save the employees](/medical-api-reference/employees/save-the-employees), as a key of `packages` on a quote, and on the network list and the policy documents. The other four classes keep their names, prices, benefits and networks. **Change needed if you still send `basic`:** until now `basic` was accepted as the former name of class `C`. It now means the `Basic` class, which costs less and covers less. If your code sends `basic` for class `C`, send `C` instead. `standard`, `premium` and `executive` are still read as `B`, `A` and `VIP`. The [SME Medical Insurance guide](/price-comparison/sme-medical-insurance#compare-the-packages) lists the classes.
+</Update>
+
 <Update label="30th November 2026" tags={["SME Medical", "APIs"]}>
 	**The class names are under `translations` for every insurance company.** In the [Categories API](/medical-api-reference/products/list-categories), `translations` now holds an entry for each class (`C`, `B`, `A`, `VIP`) with its name in English (`text`) and Arabic (`text_ar`), whichever `insurance_provider` you ask for. Until now one insurance company returned the class names only as `categories.{class}.name`, in English. Nothing is removed or renamed: `name` is still returned on each class, and the benefit labels that insurance company already returned under `translations` are unchanged. See [Compare the packages](/price-comparison/sme-medical-insurance#compare-the-packages).
 </Update>
