@@ -118,6 +118,7 @@ Each response carries the provider as `insurance_provider` and its display name 
 	- Contains an overview picture of what is provided by the Insurance provider
 2. The translations
 	- The translations includes **keys** that map to the instructional text in Arabic and English that were provided by the insurance provider.
+	- For every insurance provider it holds one entry per class (`C`, `B`, `A`, `VIP`) with the class name in English (`text`) and Arabic (`text_ar`). Read the class names from here.
 3. The categories
 	- One entry per tier, with the coverage values. There is no price here: a package is priced on the [quote request](#get-prices-from-every-provider) below, for the company's own employees.
 
