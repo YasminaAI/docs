@@ -993,10 +993,10 @@
             "schema": {
               "type": "string",
               "enum": [
-                "basic",
-                "standard",
-                "premium",
-                "executive"
+                "C",
+                "B",
+                "A",
+                "VIP"
               ]
             }
           },
@@ -1033,7 +1033,7 @@
                     },
                     "category": {
                       "type": "string",
-                      "example": "basic"
+                      "example": "C"
                     },
                     "network": {
                       "$ref": "#/components/schemas/Network"
@@ -2131,10 +2131,10 @@
           "category": {
             "type": "string",
             "enum": [
-              "basic",
-              "standard",
-              "premium",
-              "executive"
+              "C",
+              "B",
+              "A",
+              "VIP"
             ],
             "description": "The tier this employee picked. Every provider sells all four, so the quote request can price it with each of them."
           },
