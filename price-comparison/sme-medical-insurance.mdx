@@ -98,10 +98,10 @@ Once the company's policy is paid, the company can no longer be changed. The cal
 ## Packages
 
 ### Compare the packages
-Every insurance provider sells the same four classes, so an employee's choice can be priced by all of them. From the lowest premium to the highest they are `C`, `B`, `A` and `VIP`, the names the insurance companies themselves use. What each provider puts inside a class is its own; what it charges for it only appears on the [quote request](#get-prices-from-every-provider), for the company's own employees. The [Categories API](/medical-api-reference/products/list-categories) shows one provider's classes at a time; call it once per provider, passing `insurance_provider` as one of the values below, or omit it for MedGulf.
+Every insurance provider sells the same five classes, so an employee's choice can be priced by all of them. From the lowest premium to the highest they are `Basic`, `C`, `B`, `A` and `VIP`, the names the insurance companies themselves use. What each provider puts inside a class is its own; what it charges for it only appears on the [quote request](#get-prices-from-every-provider), for the company's own employees. The [Categories API](/medical-api-reference/products/list-categories) shows one provider's classes at a time; call it once per provider, passing `insurance_provider` as one of the values below, or omit it for MedGulf.
 
 <Note>
-Until November 2026 the classes were called `basic`, `standard`, `premium` and `executive`. They are the same four classes under new names: `basic` is `C`, `standard` is `B`, `premium` is `A` and `executive` is `VIP`. A request that still sends a former name is accepted and read as the class it means, but every response uses the new names, so update any code that reads or compares them.
+`Basic` is a class of its own, below `C`. Until November 2026 three of the other classes had different names: `standard` is `B`, `premium` is `A` and `executive` is `VIP`. A request that still sends one of those is accepted and read as the class it means, but every response uses the current names. **`basic` is no longer read as `C`:** it now means the `Basic` class, so if your code still sends `basic` for class `C`, change it to `C`.
 </Note>
 
 | Insurance provider | `insurance_provider` |
@@ -118,7 +118,7 @@ Each response carries the provider as `insurance_provider` and its display name 
 	- Contains an overview picture of what is provided by the Insurance provider
 2. The translations
 	- The translations includes **keys** that map to the instructional text in Arabic and English that were provided by the insurance provider.
-	- For every insurance provider it holds one entry per class (`C`, `B`, `A`, `VIP`) with the class name in English (`text`) and Arabic (`text_ar`). Read the class names from here.
+	- For every insurance provider it holds one entry per class (`Basic`, `C`, `B`, `A`, `VIP`) with the class name in English (`text`) and Arabic (`text_ar`). Read the class names from here.
 3. The categories
 	- One entry per tier, with the coverage values. There is no price here: a package is priced on the [quote request](#get-prices-from-every-provider) below, for the company's own employees.
 
@@ -193,7 +193,7 @@ The [Employees API](/medical-api-reference/employees/save-the-employees) holds t
 
 <Note>John is Saudi (`nationality_iso` is `SA`), so we supply his `nationality_id`. Richard is not Saudi, so we supply his `iqama_id` instead. The API rejects the request if a Saudi employee has no `nationality_id` or a non-Saudi employee has no `iqama_id`. Every identifier, for employees and dependents alike, must be exactly 10 digits, and every employee needs a `mobile_number`.</Note>
 
-Each employee's `category` is one of the four tiers. Employees can be on different tiers.
+Each employee's `category` is one of the five tiers. Employees can be on different tiers.
 
 Employees can also carry `sponsor_id` (10 digits) and `is_married` (`true` or `false`), both optional. A non-Saudi whose iqama has not been issued yet sends a 10-digit `border_number` in place of `iqama_id`.
 

@@ -389,7 +389,7 @@
       },
       "put": {
         "summary": "Save the employees",
-        "description": "Replaces the company's employee list with the one given: who is covered, their dependents, and the class each has picked (`C`, `B`, `A` or `VIP`; the former names `basic`, `standard`, `premium` and `executive` are still accepted and read as those classes). Use it to edit or remove employees after fetching the list. An employee who stays on the list keeps their health declaration. Nothing is priced here; see Get prices from every provider.",
+        "description": "Replaces the company's employee list with the one given: who is covered, their dependents, and the class each has picked (`Basic`, `C`, `B`, `A` or `VIP`, in any letter case; the former names `standard`, `premium` and `executive` are still accepted and read as `B`, `A` and `VIP`). Use it to edit or remove employees after fetching the list. An employee who stays on the list keeps their health declaration. Nothing is priced here; see Get prices from every provider.",
         "tags": [
           "Employees"
         ],
@@ -993,6 +993,7 @@
             "schema": {
               "type": "string",
               "enum": [
+                "Basic",
                 "C",
                 "B",
                 "A",
@@ -1115,7 +1116,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "422": {
-            "description": "No `category`, or a value that is not one of the four tiers."
+            "description": "No `category`, or a value that is not one of the five tiers."
           }
         }
       }
@@ -2131,12 +2132,13 @@
           "category": {
             "type": "string",
             "enum": [
+              "Basic",
               "C",
               "B",
               "A",
               "VIP"
             ],
-            "description": "The tier this employee picked. Every provider sells all four, so the quote request can price it with each of them."
+            "description": "The tier this employee picked. Every provider sells all five, so the quote request can price it with each of them."
           },
           "nationality_id": {
             "type": "string",
