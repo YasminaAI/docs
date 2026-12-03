@@ -1168,7 +1168,7 @@
     "/medical-forms/download": {
       "get": {
         "summary": "Download the declaration form",
-        "description": "The health declaration as a printable PDF, so a company can hand it to the employees who have to fill it in. Pass a `policy_id` and the file carries one page per employee on that policy, with their name, id and package already filled in; leave it out for a single blank form.",
+        "description": "The unified medical declaration form as a printable PDF, in Arabic and English side by side: the questions with their yes/no boxes, the table for the employee and their dependents, the undertakings, and the boxes for the employee's signature, the entity's stamp and the date. Pass a `policy_id` and the file carries one form per employee on that policy, with the company, the employee's name, id, mobile number, nationality and marital status, their dependents and the insurance company's name already filled in; leave it out for a single blank form.",
         "tags": [
           "Medical Forms"
         ],
@@ -1244,7 +1244,7 @@
                         ]
                       },
                       "eye_diseases": {
-                        "question": "Have you been diagnosed with any of the following eye diseases limited to: Cataract, Glaucoma, Retinal diseases",
+                        "question": "Have you been diagnosed with any of the following eye diseases limited to: Cataract, Glaucoma, Corneal diseases or Retinal diseases",
                         "choices": [
                           "Yes",
                           "No"
