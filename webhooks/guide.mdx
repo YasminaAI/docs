@@ -28,17 +28,20 @@ Each webhook can be configured with a callback **URL** where you will receive th
 
 ### When each one is sent
 
-For a motor policy you can expect three calls:
+The same notifications are sent for every product. Over its life a policy produces these calls:
 
 | When | Sent to | What the policy looks like |
 |------|---------|----------------------------|
 | The policy is created, before the customer pays | Status Update | `status: 0`, `payment_link` set, `purchased_at` null |
-| Payment clears and the insurer issues the policy | Status Update | `status: 1`, `provider_policy_id` and `purchased_at` set |
-| The policy document or invoice is attached | Document Update | `policy_url` and `invoice_url` set |
+| Payment clears and the policy is issued | Status Update | `status: 1`, `provider_policy_id` and `purchased_at` set |
+| The policy document or invoice is attached | Document Update | `policy_url` set, and `invoice_url` when there is an invoice |
+| The policy is cancelled | Status Update | `status: 2` |
 
-The last two usually arrive seconds apart. If the insurer has not rendered the documents yet, the policy is still issued and the Document Update follows a few minutes later.
+Issuance and the documents usually arrive seconds apart. If the documents are not ready yet, the policy is still issued and the Document Update follows once they are.
 
 There is no separate notification for payment. A successful payment is reported by `purchased_at` on the Status Update that carries `status: 1`.
+
+With webhooks in place you do not need to poll a policy to learn that it was paid, issued or cancelled.
 
 **Policy status**
 
@@ -78,7 +81,9 @@ Reply with any `2xx` once you have accepted the notification.
 - A `4xx` is treated as a permanent rejection. We log it and do not try again.
 - A `5xx`, a timeout or a connection failure is retried up to four times, waiting one minute, then five minutes, then one hour.
 
-Handle a repeated delivery safely: retries send the same policy again, and a policy that changes twice produces two notifications.
+The wait grows with each attempt, so an endpoint that is briefly down still receives the notification. After the fourth failed attempt it is not sent again: read the policy from the API to catch up on anything your endpoint missed.
+
+Handle a repeated delivery safely: retries send the same policy again, and a policy that changes twice produces two notifications. Each delivery carries the policy as it is at that moment, so take `status` from the payload you received last.
 
 ---
 
@@ -92,52 +97,36 @@ Webhook requests are sent as `POST` requests with a JSON body. The policy sits u
 }
 ```
 
-The object inside `policy` is exactly the one the matching API returns for that product — for motor, the response of [Show policy](/car-api-reference/policies/show-policy). You can use one parser for both, unwrapping `policy` on the webhook.
+The object inside `policy` is the policy itself. It carries every field the product's own "show policy" API returns, with the same names and values, so one parser can read both once you unwrap `policy`. A notification can carry a few more fields than the API response; read the fields you need by name and ignore the rest.
 
-A comprehensive motor policy that has been paid for and issued:
+A policy that has been paid for and issued:
 
 ```json
 {
   "policy": {
     "id": 1234,
-    "meta_data": {
-      "iban": "SAxxxxxxxxxxxxxxxxxxxxxx",
-      "source": "price-comparison",
-      "drivers": [],
-      "benefits": [],
-      "extra_data": null,
-      "new_owner_id": "1xxxxxxxxx",
-      "custom_number": null,
-      "insurance_type": "Comprehensive",
-      "quote_price_id": "00000000-0000-0000-0000-000000000000",
-      "quote_request_id": 999,
-      "insurance_company": "Malath",
-      "policy_start_date": "2026-10-02",
-      "previous_owner_id": "7xxxxxxxxx",
-      "quote_expiry_date": "2026-10-02T03:14:23+03:00",
-      "quote_reference_id": "00000000-0000-0000-0000-000000000000",
-      "car_sequence_number": 123456789
-    },
-    "product_id": 6,
-    "provider_policy_id": "600000000",
-    "provider_policy": "shahin-policies/00000000-0000-0000-0000-000000000000.pdf",
+    "product_id": 5,
+    "status": 1,
+    "price": 5347.5,
+    "provider_policy_id": "P-000000000",
     "start_date": "2026-10-02",
-    "expiration_date": "2027-10-01",
     "created_at": "2026-10-01T08:24:11.000000Z",
     "purchased_at": "2026-10-01T08:26:58.000000Z",
     "uploaded_at": "2026-10-01T08:27:12.000000Z",
-    "status": 1,
-    "price": 6770.51,
+    "canceled_at": null,
     "payment_link": "https://portal.yasmina.ai/short/XXXXX",
-    "redirect_url": "https://.../confirmation?yasmina_policy_id=1234&state=...",
-    "policy_url": "https://<object-storage-host>/<bucket>/shahin-policies/00000000-0000-0000-0000-000000000000.pdf",
-    "invoice_url": "https://<object-storage-host>/<bucket>/shahin-policies/00000000-0000-0000-0000-000000000000_invoice.pdf"
+    "redirect_url": "https://.../confirmation?yasmina_policy_id=1234",
+    "policy_url": "https://<object-storage-host>/<bucket>/policies/00000000-0000-0000-0000-000000000000.pdf",
+    "invoice_url": null,
+    "meta_data": { ... }
   }
 }
 ```
 
-The fields that tell you the policy is live: `status: 1`, `provider_policy_id` (the insurer's own policy number), and `purchased_at`. Use `meta_data.quote_request_id` to tie the policy back to your own record.
+The fields that tell you the policy is live: `status: 1`, `provider_policy_id` (the insurance company's own policy number), and `purchased_at`.
 
-`provider_policy_id` is free text. Insurers use their own formats and many are not numeric, so store it as a string.
+`meta_data` holds the details the policy was created with, so its contents differ from one product to another. Each product's API reference lists them.
+
+`provider_policy_id` is free text. Insurance companies use their own formats and many are not numeric, so store it as a string.
 
 `policy_url` and `invoice_url` are links to object storage. Download the file rather than keeping the link, and do not hardcode the host.
