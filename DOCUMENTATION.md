@@ -26,7 +26,7 @@ The Guide tab contains all human-readable integration documentation. It is organ
 
 **Webhooks** contains `webhooks/guide.mdx`, which explains how to configure webhooks from the portal, the two available events (Status Update triggered when a policy status changes, and Document Update triggered when a policy document is uploaded), the `x-webhook-key` security header, how to test webhooks via the portal, and the JSON payload structure (which mirrors the policy object).
 
-**White-labeling Solutions** contains two pages. `whitelabel/iframes.mdx` describes a plug-and-play IFrame widget currently available for SME Medical that can be embedded directly into a client's website. `whitelabel/snippets.mdx` describes ready-made Bootstrap 5 HTML snippets currently available for Motor Insurance that allow businesses to add a styled insurance selection UI without backend integration.
+**White-labeling Solutions** contains one page. `whitelabel/motor-insurance.mdx` describes the Motor Insurance iframe and WebView: the whole comprehensive motor journey embedded in a client's website or mobile app from a URL their backend requests.
 
 ### API Reference Tab
 
