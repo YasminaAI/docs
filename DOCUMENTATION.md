@@ -18,7 +18,7 @@ The published site is divided into four navigation tabs: Guide, API Reference, S
 
 The Guide tab contains all human-readable integration documentation. It is organized into five groups.
 
-**Getting Started** covers four pages. `introduction.mdx` explains what Yasmina is, lists all available products, and walks through the onboarding steps (signup at `portal.yasmina.ai/register`, enrollment wizard, approval within 24 hours on production, and auto-approval on sandbox). `environments.mdx` documents the three environments — production at `https://production.yasmina.ai`, sandbox at `https://sandbox.yasmina.ai`, and a staging environment. `authentication.mdx` explains the OAuth 2.0 client credentials flow used across all APIs, including how to retrieve credentials from the portal and exchange them for a JWT bearer token. `developer.mdx` links to the status page at `https://yasmina.statuspage.io/`.
+**Getting Started** covers four pages. `introduction.mdx` explains what Yasmina is, lists all available products, and walks through the onboarding steps (signup at `portal.yasmina.ai/register`, enrollment wizard, approval within 24 hours; there is one account, on the portal, and no sign-up on sandbox). `environments.mdx` documents the two environments — production at `https://production.yasmina.ai` and sandbox at `https://sandbox.yasmina.ai` — and how the portal's Sandbox / Production switch gives each one's credentials. `authentication.mdx` explains the OAuth 2.0 client credentials flow used across all APIs, including how to retrieve credentials from the portal and exchange them for a JWT bearer token. `developer.mdx` links to the status page at `https://yasmina.statuspage.io/`.
 
 **Insurance Integration Guides** is split into Single Provider and Multiple Provider sub-groups. The Single Provider sub-group contains seven integration guides covering SME Medical, Comprehensive Motor, TPL Motor, Property, Travel (Schengen), Life S&P, and Horse Insurance. The Multiple Provider sub-group covers three products where price comparison across insurers is available: Comprehensive Motor, TPL Motor, and Property Insurance.
 
@@ -82,7 +82,7 @@ All APIs use OAuth 2.0 client credentials. A `client_id` and `client_secret` are
 
 ## Environments
 
-Production is at `https://production.yasmina.ai` and requires manual account approval (within 24 hours). Sandbox is at `https://sandbox.yasmina.ai` and auto-approves accounts for testing. Both environments use the same APIs and flows. On Sandbox, payments can be tested with card number `4111 1111 1111 1111`, expiry `02/27`, CVV `123`, cardholder `Yasmina test`. A staging environment also exists at `https://staging.yasmina.ai`.
+Production is at `https://production.yasmina.ai`. Sandbox is at `https://sandbox.yasmina.ai`. Partners sign up once at `portal.yasmina.ai` (manual approval, within 24 hours); there is no sign-up on sandbox, and Yasmina enables each environment per account. Both environments use the same APIs and flows. On Sandbox, payments can be tested with card number `4111 1111 1111 1111`, expiry `02/27`, CVV `123`, cardholder `Yasmina test`. A staging environment also exists at `https://staging.yasmina.ai`.
 
 ## Deployment Strategy
 
