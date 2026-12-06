@@ -5,15 +5,16 @@ icon: "repeat"
 
 Webhooks allow your system to receive real-time notifications from Yasmina whenever key events occur. This enables seamless integrations and automated workflows.
 
-You can manage Webhooks from <a href="https://portal.yasmina.ai/api-management">API Management</a>
+You manage webhooks in the portal, under <a href="https://portal.yasmina.ai/api-management">API Management</a>. Enter the address for each webhook and click **Save**.
 
-
+<Frame caption="The Webhooks section of API Management">
 	<img
 	  src="/images/webhooks.png"
-	  alt="Webhooks"
-	  width="600"
-	  className="rounded-lg"
+	  alt="The Webhooks section of API Management, with the Status update URL, the Documents update URL and the Signing key"
 	/>
+</Frame>
+
+If your account has both a Sandbox and a Production environment, each one has its own webhook addresses and its own signing key. The Sandbox / Production switch in the portal chooses which one you are editing.
 
 ### Available Webhooks
 
@@ -55,12 +56,12 @@ With webhooks in place you do not need to poll a policy to learn that it was pai
 
 ### Webhook Security
 
-To ensure the authenticity of incoming requests, Yasmina includes a **Webhook Key** in the header of every webhook request.
+To ensure the authenticity of incoming requests, Yasmina includes your **signing key** in the header of every webhook request.
 
 - **Header**: `x-webhook-url`
-- **How to get it**: You can generate and manage your Webhook Key by clicking Edit and the refresh icon in the Webhook key field
+- **How to get it**: The key is created the first time you save a webhook address. It then appears under the addresses as *Signing key*, with a **Copy** button.
 
-The field is labelled *Webhook key* in API Management, and its value is the one sent in the `x-webhook-url` header.
+Despite its name, the `x-webhook-url` header carries the signing key, not an address.
 
 Make sure to validate this key in your endpoint handler to confirm that the request originated from Yasmina.
 
@@ -68,9 +69,7 @@ Make sure to validate this key in your endpoint handler to confirm that the requ
 
 ### Testing the webhook
 
-Yasmina allows you to test your Webhook instantly. Simply Click on "Test call".
-
-The test call sends a real policy of yours, with the same headers and the same body as a live notification.
+Save your addresses in the sandbox environment, then create a policy there through the API. The first Status Update reaches your endpoint within seconds, with `status: 0`, and the others follow as you pay for the policy and cancel it.
 
 ---
 

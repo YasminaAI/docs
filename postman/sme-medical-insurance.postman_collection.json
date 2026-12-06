@@ -283,7 +283,7 @@
           }
         ],
         "url": "{{base_url}}/api/v1/medical/medical-forms/download?policy_id={{policy_id}}",
-        "description": "A printable PDF of the health declaration, one page per employee on the policy with their details filled in, for the company to hand out. Use Send and Download in Postman to save the file."
+        "description": "The unified medical declaration form as a printable PDF in Arabic and English, one form per employee on the policy with their details filled in, for the company to hand out. Use Send and Download in Postman to save the file."
       }
     },
     {

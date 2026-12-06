@@ -103,7 +103,7 @@
           },
           {
             "group": "White-labeling Solutions",
-            "pages": ["whitelabel/motor-insurance", "whitelabel/snippets"]
+            "pages": ["whitelabel/motor-insurance"]
           }
         ]
       },
@@ -269,6 +269,18 @@
     {
       "source": "/single-provider-integrations/cartpl",
       "destination": "/single-provider-integrations/motor-insurance"
+    },
+    {
+      "source": "/whitelabel/snippets",
+      "destination": "/whitelabel/motor-insurance"
+    },
+    {
+      "source": "/otherintegrations/iframe",
+      "destination": "/whitelabel/motor-insurance"
+    },
+    {
+      "source": "/single-provider-integrations/lifeinsurance",
+      "destination": "/single-provider-integrations/life"
     }
   ]
 }

@@ -3,8 +3,24 @@ title: 'Changelog'
 icon: 'clock-rotate-left'
 ---
 
-<Update label="3rd December 2026" tags={["Webhooks", "Docs"]}>
-	**The webhooks guide covers every product.** The [Guide to using Webhooks](/webhooks/guide) described the notifications with one product's policy. It now describes them for any policy: sent when the policy is created, when it is issued, when its document is attached, and when it is cancelled. It also states what happens after the last retry, and that a notification can carry more fields than the product's "show policy" response. Nothing changed in the notifications themselves.
+<Update label="6th December 2026" tags={["Webhooks", "Docs"]}>
+	**The webhooks guide covers every product.** The [Guide to using Webhooks](/webhooks/guide) described the notifications with one product's policy. It now describes them for any policy: sent when the policy is created, when it is issued, when its document is attached, and when it is cancelled. It also states what happens after the last retry, and that a notification can carry more fields than the product's "show policy" response. Nothing changed in the notifications themselves. The guide also shows API Management as it looks today: the webhook addresses are saved with **Save**, and the key sent in the `x-webhook-url` header is the **Signing key**, created the first time you save an address. The screenshot on the [Authentication](/authentication) page is updated as well.
+</Update>
+
+<Update label="6th December 2026" tags={["Motor", "Docs"]}>
+	**HTML Snippets are removed.** The HTML Snippets page is gone from White-labeling Solutions, and its address now opens the [Motor Insurance Iframe and WebView](/whitelabel/motor-insurance) guide, which is the white-labeling solution: the whole comprehensive motor journey in an iframe on your website or a WebView in your app. A number of old pages that were no longer part of the documentation, and were only reachable by their address, are removed as well.
+</Update>
+
+<Update label="6th December 2026" tags={["Motor", "Docs"]}>
+	**The .NET SDK page names the right package, and broken links are fixed.** The [.NET SDK](/sdks/dotnet) is installed with `dotnet add package YasminaaiApi`; the page used to name a package that is not on NuGet. On the [PHP SDK](/sdks/php) page the Exception Handling section is a section of its own again, and the environment example uses `Environments::Production`. The links in the [Horse Insurance guide](/single-provider-integrations/horse) go to the current API reference pages.
+</Update>
+
+<Update label="6th December 2026" tags={["Motor", "Docs"]}>
+	**The single insurer Motor guide now covers Motor Fleet.** A new [Motor Fleet](/single-provider-integrations/motor-insurance#motor-fleet) section walks through insuring a fleet of vehicles: [issuing a policy](/single-provider-integrations/motor-insurance#issue-a-motor-fleet-policy) from the vehicle details and its istimarah, the [policy statuses](/single-provider-integrations/motor-insurance#understanding-the-policy-status) (pending, issued, canceled, on hold), [listing policies](/single-provider-integrations/motor-insurance#listing-motor-fleet-policies), and [canceling](/single-provider-integrations/motor-insurance#canceling-a-motor-fleet-policy) by policy `id` or by VIN. The APIs themselves are unchanged. The guide no longer has a Claims section.
+</Update>
+
+<Update label="3rd December 2026" tags={["SME Medical", "APIs", "Docs"]}>
+	**The declaration download is the unified medical declaration form.** [Download the declaration form](/medical-api-reference/medical-forms/download-the-declaration-form) used to return a plain English list of the questions. It now returns the unified form itself, in Arabic and English side by side: the questions with their yes/no boxes, the table for the employee and their dependents, the undertakings, and the boxes for the employee's signature, the entity's stamp and the date. With a `policy_id` each employee's form is filled in with the company, the employee's name, id, mobile number, nationality and marital status, their dependents and the insurance company's name. The request, the file name and the content type are unchanged. **One wording change:** the `eye_diseases` question in the [Medical form API](/medical-api-reference/medical-forms/get-the-medical-form-questions) now names corneal diseases, as the form does ("Cataract, Glaucoma, Corneal diseases or Retinal diseases"). Its key and its `Yes` / `No` values are unchanged.
 </Update>
 
 <Update label="30th November 2026" tags={["SME Medical", "APIs", "Docs"]}>
@@ -239,7 +255,7 @@ icon: 'clock-rotate-left'
 	Released Webhooks
 
 	<img
-	  src="/images/webhooks.png"
+	  src="/images/webhooks-2025.png"
 	  alt="Webhooks"
 	  width="600"
 	  className="rounded-lg"

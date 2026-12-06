@@ -60,7 +60,6 @@ $client->quotes->requestQuotes(
 
 This SDK allows you to configure different environments for API requests.
 
-````php
 The SDK defaults to the `Sandbox` environment. To use a different environment, pass it to the client constructor:
 
 ```php
@@ -70,17 +69,15 @@ use Yasminaai\Environments;
 $client = new YasminaaiClient(
     token: '<YOUR_TOKEN>',
     options: [
-        'baseUrl' => Environments::Staging->value
+        'baseUrl' => Environments::Production->value
     ]
 );
-````
+```
 
 Available environments:
 
 - `Environments::Sandbox`
 - `Environments::Production`
-
-````
 
 ## Exception Handling
 
@@ -98,7 +95,7 @@ try {
     echo 'Response Body: ' . $e->getBody() . "\n";
     // Optionally, rethrow the exception or handle accordingly.
 }
-````
+```
 
 ## Advanced
 
