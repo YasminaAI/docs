@@ -82,7 +82,7 @@ All APIs use OAuth 2.0 client credentials. A `client_id` and `client_secret` are
 
 ## Environments
 
-Production is at `https://production.yasmina.ai`. Sandbox is at `https://sandbox.yasmina.ai`. Partners sign up once at `portal.yasmina.ai` (manual approval, within 24 hours); there is no sign-up on sandbox, and Yasmina enables each environment per account. Both environments use the same APIs and flows. On Sandbox, payments can be tested with card number `4111 1111 1111 1111`, expiry `02/27`, CVV `123`, cardholder `Yasmina test`. A staging environment also exists at `https://staging.yasmina.ai`.
+Production is at `https://production.yasmina.ai`. Sandbox is at `https://sandbox.yasmina.ai`. Partners sign up once at `portal.yasmina.ai` (manual approval, within 24 hours); there is no sign-up on sandbox and nothing is approved automatically: Yasmina enables each environment per account at approval. Both environments use the same APIs and flows. On Sandbox, payments can be tested with card number `4111 1111 1111 1111`, expiry `02/27`, CVV `123`, cardholder `Yasmina test`. A staging environment also exists at `https://staging.yasmina.ai`.
 
 ## Deployment Strategy
 
