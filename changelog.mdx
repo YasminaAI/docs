@@ -3,6 +3,10 @@ title: 'Changelog'
 icon: 'clock-rotate-left'
 ---
 
+<Update label="6th December 2026" tags={["Webhooks", "Docs"]}>
+	**The webhooks guide covers every product.** The [Guide to using Webhooks](/webhooks/guide) described the notifications with one product's policy. It now describes them for any policy: sent when the policy is created, when it is issued, when its document is attached, and when it is cancelled. It also states what happens after the last retry, and that a notification can carry more fields than the product's "show policy" response. Nothing changed in the notifications themselves. The guide also shows API Management as it looks today: the webhook addresses are saved with **Save**, and the key sent in the `x-webhook-url` header is the **Signing key**, created the first time you save an address. The screenshot on the [Authentication](/authentication) page is updated as well. The [Environments](/environments) page said there are three environments; there are two, Sandbox and Production. It now also says how you get access to each: you sign up once at portal.yasmina.ai, there is no separate sign-up for Sandbox, and the Sandbox / Production switch in the portal gives each environment's client secret, webhook addresses and embed settings. An account needs Yasmina's approval for Sandbox as well as for Production, and [Getting Started](/introduction) now says so.
+</Update>
+
 <Update label="6th December 2026" tags={["Motor", "Docs"]}>
 	**HTML Snippets are removed.** The HTML Snippets page is gone from White-labeling Solutions, and its address now opens the [Motor Insurance Iframe and WebView](/whitelabel/motor-insurance) guide, which is the white-labeling solution: the whole comprehensive motor journey in an iframe on your website or a WebView in your app. A number of old pages that were no longer part of the documentation, and were only reachable by their address, are removed as well.
 </Update>
@@ -251,7 +255,7 @@ icon: 'clock-rotate-left'
 	Released Webhooks
 
 	<img
-	  src="/images/webhooks.png"
+	  src="/images/webhooks-2025.png"
 	  alt="Webhooks"
 	  width="600"
 	  className="rounded-lg"

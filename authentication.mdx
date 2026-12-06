@@ -5,15 +5,18 @@ icon: 'key'
 To access any of our API's. You need to authorize yourself using the <a href="/auth-api-reference/oauth-20/generate-token" target="_blank">Generate Token API</a>. We are using the standard <a href="https://oauth.net/2/grant-types/client-credentials" target="_blank">OAuth 2.0 client credentials</a>.
 
 The Generate Token API requires your a Client ID and Client Secret. You can can head over to <a href="https://portal.yasmina.ai/api-management" target="_blank">API Management</a> to retrieve them.
+<Frame caption="The Credentials section of API Management">
 	<img
 	  src="/images/credentials.png"
-	  alt="Insurance flow"
-	  width="600"
-	  className="rounded-lg"
+	  alt="The Credentials section of API Management, with the client ID and the button that generates a client secret"
 	/>
-In this page you can Generate a new client secret. Copy both the Client ID and Client Secret.
+</Frame>
+
+On this page you copy your client ID and generate a client secret. The secret is shown only once, right after you generate it, so copy it then.
+
+A client secret belongs to one environment. If your account has both, the Sandbox / Production switch in the portal chooses which environment's credentials you are looking at. See [Environments](/environments).
 
 Now you can get a secure JWT token from the <a href="/auth-api-reference/oauth-20/generate-token" target="_blank">
 Generate Token API</a>
 
-<Warning>When you generate a new client secret the old one will be invalid, so use the Generate button with care.</Warning>
+<Warning>When you generate a new client secret the old one will be invalid, so use the button with care.</Warning>
