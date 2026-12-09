@@ -844,7 +844,7 @@
     "/policies": {
       "post": {
         "summary": "Issue the policy",
-        "description": "Issues the company's policy from one of the quotes it was given: the employees as they were priced, the provider that priced them, and its total as the premium. A company has one policy waiting to be paid for at a time. The first call creates it and answers `201`. Issuing again before payment replaces that unpaid policy with the quote you send and answers `200`: the policy keeps its `id`.",
+        "description": "Issues the company's policy from one of the quotes it was given: the employees as they were priced, the provider that priced them, and its total as the premium. A company has one policy waiting to be paid for at a time. The company is the one the quote request was made for. If it has no unpaid policy, the call creates one and answers `201`. If it already has one, the call replaces it with the quote you send and answers `200`: the policy keeps its `id`. This holds even when the quote comes from a different quote request, as long as it is for the same company.",
         "tags": [
           "Policies"
         ],

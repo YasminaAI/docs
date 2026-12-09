@@ -370,7 +370,7 @@ A company buys one policy, and its employees are the members on it, which is how
 
 The insurance provider transfers refunds to the `iban`, and the account is never charged. It is required: a request without it is rejected with `422`. It must be a valid Saudi IBAN (SA followed by 22 characters, with correct check digits); spaces are removed and letters capitalised.
 
-A company has one policy waiting to be paid for at a time, so what the call answers depends on whether the company already has one:
+A company has one policy waiting to be paid for at a time. The company is the one the quote request was made for, so what the call answers depends on whether that company already has one:
 
 | The company has | The call | Answers |
 |-----------------|----------|---------|
