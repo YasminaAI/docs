@@ -844,7 +844,7 @@
     "/policies": {
       "post": {
         "summary": "Issue the policy",
-        "description": "Issues the company's policy from one of the quotes it was given: the employees as they were priced, the provider that priced them, and its total as the premium. A company has one policy waiting to be paid for at a time; issuing again before payment replaces it.",
+        "description": "Issues the company's policy from one of the quotes it was given: the employees as they were priced, the provider that priced them, and its total as the premium. A company has one policy waiting to be paid for at a time. The first call creates it and answers `201`. Issuing again before payment replaces that unpaid policy with the quote you send and answers `200`: the policy keeps its `id`.",
         "tags": [
           "Policies"
         ],
@@ -888,7 +888,17 @@
         },
         "responses": {
           "201": {
-            "description": "The company's policy, pending payment",
+            "description": "A new policy was created for the company, pending payment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicalPolicy"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The company's unpaid policy was replaced with this quote. Same policy `id`, pending payment",
             "content": {
               "application/json": {
                 "schema": {
