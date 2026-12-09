@@ -370,7 +370,7 @@ A company buys one policy, and its employees are the members on it, which is how
 
 The insurance provider transfers refunds to the `iban`, and the account is never charged. It is required: a request without it is rejected with `422`. It must be a valid Saudi IBAN (SA followed by 22 characters, with correct check digits); spaces are removed and letters capitalised.
 
-A company has one policy waiting to be paid for at a time. Issue again before payment, from a different quote if you like, and it is replaced. Once it is paid for, issuing again is refused with `40026` for as long as the policy is in force: new employees join it through an [addition](#add-employees-after-purchase) instead. A cancelled or expired policy no longer blocks a new one.
+A company has one policy waiting to be paid for at a time. Issue again before payment, from a different quote if you like, and it is replaced: the call answers `201` as it did the first time, with the same policy `id` and `created_at`, now carrying the quote you just chose. Because it is the same policy and its `status` has not changed, no new [webhook notification](/webhooks/guide) is sent for it. Once it is paid for, issuing again is refused with `40026` for as long as the policy is in force: new employees join it through an [addition](#add-employees-after-purchase) instead. A cancelled or expired policy no longer blocks a new one.
 
 ### Payment
 Everything needed to take payment is on the policy object. [Read the policy](/medical-api-reference/policies/read-the-policy) and you get:

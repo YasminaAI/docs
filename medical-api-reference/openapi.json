@@ -844,7 +844,7 @@
     "/policies": {
       "post": {
         "summary": "Issue the policy",
-        "description": "Issues the company's policy from one of the quotes it was given: the employees as they were priced, the provider that priced them, and its total as the premium. A company has one policy waiting to be paid for at a time; issuing again before payment replaces it.",
+        "description": "Issues the company's policy from one of the quotes it was given: the employees as they were priced, the provider that priced them, and its total as the premium. A company has one policy waiting to be paid for at a time; issuing again before payment replaces it and answers `201` with the same policy `id`.",
         "tags": [
           "Policies"
         ],

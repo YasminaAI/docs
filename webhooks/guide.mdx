@@ -42,6 +42,8 @@ Issuance and the documents usually arrive seconds apart. If the documents are no
 
 There is no separate notification for payment. A successful payment is reported by `purchased_at` on the Status Update that carries `status: 1`.
 
+A change that leaves the policy's `status` and documents as they were sends nothing. Issuing an unpaid SME medical policy again, for example, replaces it under the same `id` and is not announced a second time.
+
 With webhooks in place you do not need to poll a policy to learn that it was paid, issued or cancelled.
 
 **Policy status**
@@ -78,7 +80,7 @@ Save your addresses in the sandbox environment, then create a policy there throu
 Reply with any `2xx` once you have accepted the notification.
 
 - A `4xx` is treated as a permanent rejection. We log it and do not try again.
-- A `5xx`, a timeout or a connection failure is retried up to four times, waiting one minute, then five minutes, then one hour.
+- A `5xx`, a timeout or a connection failure is tried again. A notification is tried up to four times in total: once at first, then after one minute, five minutes and one hour.
 
 The wait grows with each attempt, so an endpoint that is briefly down still receives the notification. After the fourth failed attempt it is not sent again: read the policy from the API to catch up on anything your endpoint missed.
 
