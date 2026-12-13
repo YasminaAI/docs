@@ -3,6 +3,10 @@ title: 'Changelog'
 icon: 'clock-rotate-left'
 ---
 
+<Update label="13th December 2026" tags={["Motor", "Docs"]}>
+	**The fleet product is called Motor Fleet everywhere.** The product formerly named "Motor Insurance TPL (Flat Fee)" is now called Motor Fleet in the portal, including sign-up, your products and the service agreement, and in the API Reference, where the group "TPL Motor Insurance - Flat Fee APIs V2" is now "Motor Fleet APIs V2". The [Motor Fleet](/single-provider-integrations/motor-insurance#motor-fleet) section of the guide already used this name. Nothing else changes: the APIs, their requests and responses, and the page addresses stay the same.
+</Update>
+
 <Update label="13th December 2026" tags={["SME Medical", "APIs", "Docs"]}>
 	**Three new texts: the GOSI employee-count notice, its consent, and the text of the declaration checkbox.** The [Get the terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent) returns three more texts, in Arabic or English like the others. `gosi_notice` asks the employer to check that the number of employees covered under the policy matches the number registered with GOSI, so that the upload of the policy to the Council of Health Insurance does not fail. It is a disclaimer, with no checkbox. `gosi_consent` is the text of a new checkbox before payment, where the employer confirms the employee count. `declaration_terms_consent_checkbox` is the text beside the checkbox under `declaration_terms`, which until now you worded yourself. Nothing is removed or renamed, and no request changes. **Changes needed:** show `gosi_notice` as a disclaimer inside the employee list screen; add a fourth checkbox before payment, with `gosi_consent` beside it, and call Issue the policy only when it is ticked with the other three; and show `declaration_terms_consent_checkbox` beside the checkbox under `declaration_terms` in place of your own wording. In the guide, each step now says what to show on its screen, and the [Terms and consent](/price-comparison/sme-medical-insurance#terms-and-consent) section, now at the end of the guide, sums it up screen by screen.
 </Update>
