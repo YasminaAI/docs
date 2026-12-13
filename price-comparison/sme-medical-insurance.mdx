@@ -198,9 +198,11 @@ Insurers price a company on its members' health, so the declarations are submitt
 - You send answers **only for the people who have something to declare**. Everyone else is covered by that acceptance, with nothing to send.
 - If nobody has anything to declare, the acceptance alone is enough.
 
-#### Step 1: Show the declaration terms
+#### Step 1: Display the declaration terms
 
-Show `declaration_terms` from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent), with one checkbox under it and `declaration_terms_consent_checkbox` beside that checkbox. The employer reads the text and ticks the checkbox. That tick is the `consent: true` you send in Step 3.
+Retrieve `declaration_terms` from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent) and display them to the employer, followed by a single checkbox labeled with `declaration_terms_consent_checkbox`.
+
+The employer must read and accept the declaration terms by selecting the checkbox. This acceptance must be submitted as `consent: true` in Step 3.
 
 #### Step 2: Collect answers from anyone with something to declare
 
