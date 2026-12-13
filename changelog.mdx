@@ -3,6 +3,10 @@ title: 'Changelog'
 icon: 'clock-rotate-left'
 ---
 
+<Update label="13th December 2026" tags={["SME Medical", "APIs", "Docs"]}>
+	**Two new texts: the GOSI employee-count notice and its consent.** The [Get the terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent) returns two more texts, in Arabic or English like the others. `gosi_notice` asks the employer to check that the number of employees covered under the policy matches the number registered with GOSI (the General Organization for Social Insurance), so that the upload of the policy to the Council of Health Insurance does not fail. `gosi_consent` is the short text the employer ticks under it. Nothing is removed or renamed, and no request changes. **Change needed:** show `gosi_notice` on the screen where the employer lists the employees, with `gosi_consent` and one checkbox under it, and continue only when it is ticked. The [guide](/price-comparison/sme-medical-insurance#terms-and-consent) lists it with the other texts.
+</Update>
+
 <Update label="9th December 2026" tags={["SME Medical", "APIs", "Docs"]}>
 	**Issue policy answers `200` when it replaces an unpaid policy.** A company has one policy waiting to be paid for at a time. [Issue the policy](/medical-api-reference/policies/issue-the-policy) answers `201` when it creates that policy, as before. Called again before payment, it replaces the unpaid policy with the quote you send and now answers `200` instead of `201`; the policy keeps its `id`, as it always did. The response body is the same policy object in both cases. **Change needed if you accept only `201`:** accept `200` as well. The [guide](/price-comparison/sme-medical-insurance#issue-the-policy) now lists what the call answers in each case.
 </Update>

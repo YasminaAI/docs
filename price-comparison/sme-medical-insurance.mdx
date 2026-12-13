@@ -40,16 +40,17 @@ Authorization: Bearer \{access_token\}
 
 ## Terms and consent
 
-The employer agrees twice during the journey: once before seeing prices, and once before paying.
+The employer agrees three times during the journey: once with the employee list, once before seeing prices, and once before paying.
 
 | When | What to show | What the employer does | What you send |
 | --- | --- | --- | --- |
+| **With the employee list** | `gosi_notice`, with `gosi_consent` under it | Ticks one checkbox | Nothing. Continue to the declarations only after it is ticked |
 | **Before prices** | `declaration_terms` | Ticks one checkbox | `consent: true` in [Submit the declarations](/medical-api-reference/medical-forms/submit-the-declarations) |
 | **Before payment** | `aggregator_agreement`, the chosen insurer's `insurance_company_agreement`, and `consent` | Ticks one checkbox for each | Nothing. Call [Issue the policy](/medical-api-reference/policies/issue-the-policy) only after all three are ticked |
 
 Where each text comes from:
 
-- `declaration_terms`, `aggregator_agreement` and `consent` come from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent). Send `Accept-Language: ar` for Arabic; anything else returns English.
+- `gosi_notice`, `gosi_consent`, `declaration_terms`, `aggregator_agreement` and `consent` come from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent). Send `Accept-Language: ar` for Arabic; anything else returns English.
 - `insurance_company_agreement` is a link to the insurer's own terms and conditions. It comes with each quote (see [Prices](#prices)). Show the link of the insurer the employer chose.
 - `privacy_policy`, also from the Terms and consent API, is a link to Yasmina's privacy policy. Show it next to the agreements.
 - `license`, also from the Terms and consent API, is the aggregator's Insurance Authority licence number. Show it as returned.
@@ -192,6 +193,8 @@ The [Employees API](/medical-api-reference/employees/save-the-employees) holds t
 ```
 
 <Note>John is Saudi (`nationality_iso` is `SA`), so we supply his `nationality_id`. Richard is not Saudi, so we supply his `iqama_id` instead. The API rejects the request if a Saudi employee has no `nationality_id` or a non-Saudi employee has no `iqama_id`. Every identifier, for employees and dependents alike, must be exactly 10 digits, and every employee needs a `mobile_number`.</Note>
+
+<Note>On the screen where the employer lists the employees, show `gosi_notice` from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent), with `gosi_consent` and one checkbox under it. The notice asks the employer to check that the number of employees covered matches the number registered with GOSI (the General Organization for Social Insurance); a mismatch can stop the policy from being uploaded to the Council of Health Insurance. Continue only when the checkbox is ticked. See [Terms and consent](#terms-and-consent).</Note>
 
 Each employee's `category` is one of the five tiers. Employees can be on different tiers.
 
