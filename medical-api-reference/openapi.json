@@ -1345,7 +1345,7 @@
                     },
                     "gosi_notice": {
                       "type": "string",
-                      "description": "A disclaimer to show inside the employee list screen, with no checkbox: the number of employees covered under the policy must match the number registered with GOSI (the General Organization for Social Insurance)."
+                      "description": "A disclaimer to show inside the employee list screen, with no checkbox: the number of employees covered under the policy must match the number registered with GOSI."
                     },
                     "gosi_consent": {
                       "type": "string",
