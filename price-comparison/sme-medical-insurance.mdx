@@ -373,7 +373,7 @@ Benefits and networks differ by tier, not just by provider: a higher tier reache
 
 ### Issue the policy
 
-<Note>Before you issue the policy, show the employer four checkboxes: one for `aggregator_agreement`, one for the chosen insurer's `insurance_company_agreement`, one with the text `consent` beside it, and one with the text `gosi_consent` beside it. Continue only when all four are ticked. None of them is sent to the API. See [Terms and consent](#terms-and-consent).</Note>
+<Note>Issue the policy only after the employer has ticked the four checkboxes of the before payment screen. See [Terms and consent](#terms-and-consent).</Note>
 
 A company buys one policy, and its employees are the members on it, which is how the insurer issues it and how the policy document reads. Call the [Issue policy API](/medical-api-reference/policies/issue-the-policy) with the `quote_request_id` and the `quote_price_id` of the quote the company chose, plus the company's Saudi IBAN as `iban`, and you get that one policy back: the provider that priced it, the quoted total as `price`, and every employee inside `meta_data.insured`.
 
