@@ -1295,7 +1295,7 @@
     "/texts": {
       "get": {
         "summary": "Get the terms and consent",
-        "description": "The texts to show the employer, exactly as returned. The employer ticks five checkboxes on three screens. Employee list: `gosi_notice` (the number of employees covered must match the number registered with GOSI), with one checkbox under it and `gosi_consent` beside the checkbox. Health declarations, before prices: `declaration_terms`, with one checkbox under it and `declaration_terms_consent_checkbox` beside the checkbox; that tick is the `consent: true` sent in Submit the declarations. Before payment, three checkboxes: one for `aggregator_agreement` (the aggregator's terms and conditions), one for the chosen insurer's `insurance_company_agreement` link from its quote, and one with the text `consent` beside it (the employer confirms they hold the signed declaration forms). Only the declarations tick is sent to the API. `license` is the aggregator's Insurance Authority licence number. `privacy_policy` is a link to Yasmina's privacy policy. `service_provider_logo`, `insurance_authority_logo_dark` and `insurance_authority_logo_white` are links to the aggregator's logo and the Insurance Authority logo (dark for light backgrounds, white for dark ones), to show with the licence number. One language per request, picked by the `Accept-Language` header: `ar` for Arabic, English otherwise.",
+        "description": "The texts to show the employer, exactly as returned. Employee list screen: `gosi_notice`, a disclaimer with no checkbox (the number of employees covered must match the number registered with GOSI). The employer then ticks five checkboxes. Health declarations, before prices: `declaration_terms`, with one checkbox under it and `declaration_terms_consent_checkbox` beside the checkbox; that tick is the `consent: true` sent in Submit the declarations. Before payment, four checkboxes: one for `aggregator_agreement` (the aggregator's terms and conditions), one for the chosen insurer's `insurance_company_agreement` link from its quote, one with the text `consent` beside it (the employer confirms they hold the signed declaration forms), and one with the text `gosi_consent` beside it (the employer confirms the employee count). Only the declarations tick is sent to the API. `license` is the aggregator's Insurance Authority licence number. `privacy_policy` is a link to Yasmina's privacy policy. `service_provider_logo`, `insurance_authority_logo_dark` and `insurance_authority_logo_white` are links to the aggregator's logo and the Insurance Authority logo (dark for light backgrounds, white for dark ones), to show with the licence number. One language per request, picked by the `Accept-Language` header: `ar` for Arabic, English otherwise.",
         "tags": [
           "Medical Forms"
         ],
@@ -1345,11 +1345,11 @@
                     },
                     "gosi_notice": {
                       "type": "string",
-                      "description": "A notice shown on the employee list screen, with one checkbox under it: the number of employees covered under the policy must match the number registered with GOSI (the General Organization for Social Insurance)."
+                      "description": "A disclaimer to show inside the employee list screen, with no checkbox: the number of employees covered under the policy must match the number registered with GOSI (the General Organization for Social Insurance)."
                     },
                     "gosi_consent": {
                       "type": "string",
-                      "description": "The text to show beside the checkbox under `gosi_notice`: the employer confirms they read the notice and are responsible for the two numbers matching."
+                      "description": "Shown before payment, beside its own checkbox: the employer confirms they read the employee-count disclaimer and are responsible for the two numbers matching. It is not sent to the API."
                     },
                     "privacy_policy": {
                       "type": "string",
