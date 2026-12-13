@@ -38,40 +38,6 @@ Authorization: Bearer \{access_token\}
 
 <Warning>For security reasons. Do not make your client_id and client_secret public in your platform.</Warning>
 
-## Terms and consent
-
-Three screens of the journey carry a text the employer must see or accept. The texts come from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent).
-
-### Employee list screen
-
-Show `gosi_notice` as a disclaimer. It has no checkbox.
-
-### Health declarations screen
-
-Show `declaration_terms`, and under it one checkbox:
-
-- `declaration_terms_consent_checkbox`
-
-When the employer ticks it, send `consent: true` in [Submit the declarations](/medical-api-reference/medical-forms/submit-the-declarations).
-
-### Before payment screen
-
-Show four checkboxes:
-
-- `aggregator_agreement`: the aggregator's terms and conditions.
-- `insurance_company_agreement`: a link to the chosen insurer's terms and conditions. It comes with the insurer's quote (see [Prices](#prices)), not from the Terms and consent API.
-- `consent`: the employer confirms they hold the signed declaration forms.
-- `gosi_consent`: the employer confirms the number of employees covered matches the number registered with GOSI.
-
-Call [Issue the policy](/medical-api-reference/policies/issue-the-policy) only when all four are ticked. Nothing is sent to the API for them.
-
-### Rules for every text
-
-- Show it exactly as returned. Do not reword, shorten or translate it.
-- Send `Accept-Language: ar` for Arabic; anything else returns English.
-- Fetch it each time instead of copying it into your platform, so a change of wording reaches your users without a release on your side.
-- Every checkbox starts unticked, and the employer ticks it themselves.
-
 ## Companies
 
 ### Create a Company record
@@ -209,11 +175,12 @@ The [Employees API](/medical-api-reference/employees/save-the-employees) holds t
 
 <Note>John is Saudi (`nationality_iso` is `SA`), so we supply his `nationality_id`. Richard is not Saudi, so we supply his `iqama_id` instead. The API rejects the request if a Saudi employee has no `nationality_id` or a non-Saudi employee has no `iqama_id`. Every identifier, for employees and dependents alike, must be exactly 10 digits, and every employee needs a `mobile_number`.</Note>
 
-<Note>Show `gosi_notice` from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent) as a disclaimer inside the employee list screen. It asks the employer to check that the number of employees covered matches the number registered with GOSI. It has no checkbox. See [Terms and consent](#terms-and-consent).</Note>
-
 Each employee's `category` is one of the five tiers. Employees can be on different tiers.
 
 Employees can also carry `sponsor_id` (10 digits) and `is_married` (`true` or `false`), both optional. A non-Saudi whose iqama has not been issued yet sends a 10-digit `border_number` in place of `iqama_id`.
+
+#### Disclaimer to show
+On the screen where the employer adds and reviews the employees, show `gosi_notice` from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent) as a disclaimer. It asks the employer to check that the number of employees covered matches the number registered with GOSI (the General Organization for Social Insurance). It has no checkbox.
 
 #### Dependents
 An employee can bring family members onto the policy through the `dependents` array. Each dependent needs a `name`, a `relationship` to the employee (`spouse` or `child`; parents cannot be added), a `nationality_iso`, a `date_of_birth`, and the same identifier rule as the employee: a 10-digit `nationality_id` for Saudis, a 10-digit `iqama_id` for everyone else. Dependents do not carry their own mobile number. Dependents are covered under the employee's tier; they cannot have one of their own. Leave the array out, or send it empty, for an employee with no dependents.
@@ -324,6 +291,9 @@ POST /medical/quote-requests
 ### Get prices from every provider
 Call the [Quote request API](/medical-api-reference/quotes/get-prices-from-every-provider) with the `company_id` and you get one response with a quote from every insurance provider, each priced for the employees saved above at the tiers they picked. Every quote carries a `quote_price_id` and `insurance_company_agreement`, a link to that insurance company's own terms and conditions to show beside its offer; the response itself carries an `id`, the `quote_request_id`. Keep both for the next step.
 
+On the screen that shows the prices, show the aggregator's logo, its licence number and the Insurance Authority logo. See [Branding guidelines](#branding-guidelines).
+
+
 ```
 {
   "id": "a2bc93db-131e-4726-8a0a-0fed1da5ac0f",
@@ -373,7 +343,17 @@ Benefits and networks differ by tier, not just by provider: a higher tier reache
 
 ### Issue the policy
 
-<Note>Issue the policy only after the employer has ticked the four checkboxes of the before payment screen. See [Terms and consent](#terms-and-consent).</Note>
+#### Checkboxes to show before payment
+Before you call the API, show the employer four checkboxes. Three of the texts come from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent); the insurer's terms come with its quote.
+
+- `aggregator_agreement`: the aggregator's terms and conditions.
+- `insurance_company_agreement`: a link to the chosen insurer's terms and conditions, from its quote.
+- `consent`: the employer confirms they hold the signed declaration forms.
+- `gosi_consent`: the employer confirms the number of employees covered matches the number registered with GOSI.
+
+Issue the policy only when all four are ticked. Nothing is sent to the API for them. Show the `privacy_policy` link next to the checkboxes, and the aggregator's logo and licence number on the same screen (see [Branding guidelines](#branding-guidelines)).
+
+#### Call the API
 
 A company buys one policy, and its employees are the members on it, which is how the insurer issues it and how the policy document reads. Call the [Issue policy API](/medical-api-reference/policies/issue-the-policy) with the `quote_request_id` and the `quote_price_id` of the quote the company chose, plus the company's Saudi IBAN as `iban`, and you get that one policy back: the provider that priced it, the quoted total as `price`, and every employee inside `meta_data.insured`.
 
@@ -488,4 +468,36 @@ Show the aggregator behind the quotes on the prices screen and the before paymen
 
 Use each value as returned instead of saving it in your platform, so a change reaches your users without a release on your side.
 
-The texts and checkboxes of each screen are listed in [Terms and consent](#terms-and-consent).
+## Terms and consent
+
+A summary of the texts the employer must see or accept, screen by screen. Each one is also described in its own step above. They come from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent).
+
+### Employee list screen
+
+Show `gosi_notice` as a disclaimer. It has no checkbox. See [Edit the employees](#disclaimer-to-show).
+
+### Health declarations screen
+
+Show `declaration_terms`, and under it one checkbox:
+
+- `declaration_terms_consent_checkbox`
+
+When the employer ticks it, send `consent: true` in [Submit the declarations](/medical-api-reference/medical-forms/submit-the-declarations). See [Health declaration forms](#health-declaration-forms).
+
+### Before payment screen
+
+Show four checkboxes:
+
+- `aggregator_agreement`
+- `insurance_company_agreement`, which comes with the chosen insurer's quote
+- `consent`
+- `gosi_consent`
+
+Call [Issue the policy](/medical-api-reference/policies/issue-the-policy) only when all four are ticked. See [Issue the policy](#checkboxes-to-show-before-payment).
+
+### Rules for every text
+
+- Show it exactly as returned. Do not reword, shorten or translate it.
+- Send `Accept-Language: ar` for Arabic; anything else returns English.
+- Fetch it each time instead of copying it into your platform, so a change of wording reaches your users without a release on your side.
+- Every checkbox starts unticked, and the employer ticks it themselves.
