@@ -40,41 +40,37 @@ Authorization: Bearer \{access_token\}
 
 ## Terms and consent
 
-The employer ticks five checkboxes during the journey: one before seeing prices and four before paying. Every text comes from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent) in one call, except the insurer's own terms, which come with its quote.
+Three screens of the journey carry a text the employer must see or accept. The texts come from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent).
 
-| Screen | Show above the checkbox | Show beside the checkbox | What you send |
-| --- | --- | --- | --- |
-| **Health declarations**, before prices | `declaration_terms` | `declaration_terms_consent_checkbox` | `consent: true` in [Submit the declarations](/medical-api-reference/medical-forms/submit-the-declarations) |
-| **Before payment** | `aggregator_agreement` | Your own short label for accepting it | Nothing |
-| **Before payment** | | A link to the chosen insurer's `insurance_company_agreement`, in your own short label for accepting it | Nothing |
-| **Before payment** | | `consent` | Nothing |
-| **Before payment** | | `gosi_consent` | Nothing |
+### Employee list screen
 
-The rules are the same for all five:
+Show `gosi_notice` as a disclaimer. It has no checkbox.
 
-- **One checkbox each.** Do not merge two of them into one.
-- **The employer ticks it.** Leave every checkbox unticked until they do.
-- **No tick, no next step.** Submit the declarations only when their checkbox is ticked, and call [Issue the policy](/medical-api-reference/policies/issue-the-policy) only when all four before-payment checkboxes are.
-- **Show each text exactly as returned.** Do not reword, shorten or translate it. Send `Accept-Language: ar` for Arabic; anything else returns English.
-- **Fetch the texts each time** instead of copying them into your platform, so a change of wording reaches your users without a release on your side.
+### Health declarations screen
 
-<Note>Two different things are called consent. `consent: true` in Submit the declarations is the tick under `declaration_terms`. The text named `consent` in the Terms and consent API is a separate checkbox before payment, where the employer confirms they hold the signed declaration forms. Only the first one is sent to the API.</Note>
+Show `declaration_terms`, and under it one checkbox:
 
-One more text has no checkbox. `gosi_notice` is a disclaimer: show it inside the employee list screen, where the employer adds and reviews the employees. It asks them to check that the number of employees covered matches the number registered with GOSI (the General Organization for Social Insurance), because a mismatch can stop the policy from being uploaded to the Council of Health Insurance. The employer confirms it later, with the `gosi_consent` checkbox before payment.
+- `declaration_terms_consent_checkbox`
 
-What each text is:
+When the employer ticks it, send `consent: true` in [Submit the declarations](/medical-api-reference/medical-forms/submit-the-declarations).
 
-| Text | What it is |
-| --- | --- |
-| `gosi_notice` | The employee-count disclaimer, shown inside the employee list screen. No checkbox |
-| `declaration_terms` | The full health declaration and its terms, accepted once for the whole company |
-| `declaration_terms_consent_checkbox` | The one-line acceptance of the declaration terms |
-| `aggregator_agreement` | The aggregator's terms and conditions |
-| `insurance_company_agreement` | A link to the insurer's own terms and conditions. It comes with each quote (see [Prices](#prices)); show the link of the insurer the employer chose |
-| `consent` | The employer confirms they hold the signed declaration forms and will keep them |
-| `gosi_consent` | The employer confirms they read the employee-count disclaimer and are responsible for the number covered matching the number registered with GOSI |
+### Before payment screen
 
-The same API also returns `privacy_policy`, `license` and the logos. They have no checkbox; see [Branding guidelines](#branding-guidelines) for where to show them.
+Show four checkboxes:
+
+- `aggregator_agreement`: the aggregator's terms and conditions.
+- `insurance_company_agreement`: a link to the chosen insurer's terms and conditions. It comes with the insurer's quote (see [Prices](#prices)), not from the Terms and consent API.
+- `consent`: the employer confirms they hold the signed declaration forms.
+- `gosi_consent`: the employer confirms the number of employees covered matches the number registered with GOSI.
+
+Call [Issue the policy](/medical-api-reference/policies/issue-the-policy) only when all four are ticked. Nothing is sent to the API for them.
+
+### Rules for every text
+
+- Show it exactly as returned. Do not reword, shorten or translate it.
+- Send `Accept-Language: ar` for Arabic; anything else returns English.
+- Fetch it each time instead of copying it into your platform, so a change of wording reaches your users without a release on your side.
+- Every checkbox starts unticked, and the employer ticks it themselves.
 
 ## Companies
 
@@ -213,7 +209,7 @@ The [Employees API](/medical-api-reference/employees/save-the-employees) holds t
 
 <Note>John is Saudi (`nationality_iso` is `SA`), so we supply his `nationality_id`. Richard is not Saudi, so we supply his `iqama_id` instead. The API rejects the request if a Saudi employee has no `nationality_id` or a non-Saudi employee has no `iqama_id`. Every identifier, for employees and dependents alike, must be exactly 10 digits, and every employee needs a `mobile_number`.</Note>
 
-<Note>Show `gosi_notice` from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent) as a disclaimer inside the employee list screen. It asks the employer to check that the number of employees covered matches the number registered with GOSI. It has no checkbox here; the employer confirms it before payment. See [Terms and consent](#terms-and-consent).</Note>
+<Note>Show `gosi_notice` from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent) as a disclaimer inside the employee list screen. It asks the employer to check that the number of employees covered matches the number registered with GOSI. It has no checkbox. See [Terms and consent](#terms-and-consent).</Note>
 
 Each employee's `category` is one of the five tiers. Employees can be on different tiers.
 
@@ -483,31 +479,13 @@ https://www.example.com?yasmina_policy_id=123
 
 ## Branding guidelines
 
-Everything on this list comes from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent). Use each value as returned instead of saving it in your platform, so a change reaches your users without a release on your side.
-
-### What to show on each screen
-
-| Screen | What must be on it |
-| --- | --- |
-| **Employee list** | `gosi_notice`, as a disclaimer |
-| **Health declarations** | `declaration_terms`, and its checkbox with `declaration_terms_consent_checkbox` |
-| **Prices** | The aggregator's logo, its licence number and the Insurance Authority logo |
-| **Before payment** | The aggregator's logo, its licence number and the Insurance Authority logo; the four before-payment checkboxes; the `privacy_policy` link next to them |
-
-The checkboxes, and the rules for them, are in [Terms and consent](#terms-and-consent).
-
-### The aggregator and its licence
-
-Show the aggregator behind the quotes wherever the employer sees the prices and pays:
+Show the aggregator behind the quotes on the prices screen and the before payment screen. Everything comes from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent):
 
 - `service_provider_logo`: the aggregator's logo.
-- `license`: the aggregator's Insurance Authority licence number. Show it as returned, next to the logo.
+- `license`: the aggregator's Insurance Authority licence number. Show it next to the logo.
 - `insurance_authority_logo_dark` or `insurance_authority_logo_white`: the Insurance Authority logo. Use the dark one on a light background and the white one on a dark background.
+- `privacy_policy`: a link to Yasmina's privacy policy. Show it on the before payment screen, next to the checkboxes.
 
-### The texts
+Use each value as returned instead of saving it in your platform, so a change reaches your users without a release on your side.
 
-- Show every text in full and exactly as returned. Do not reword, shorten or translate it.
-- Match the language of the screen: ask for Arabic with `Accept-Language: ar` on an Arabic screen, and for English otherwise.
-- A long text (`declaration_terms`, `aggregator_agreement`) can sit in a scrolling box or open from a link, as long as the employer can read all of it before ticking its checkbox.
-- The line breaks and numbering inside a text are part of it. Keep them when you display it.
-- `privacy_policy` is a link to Yasmina's privacy policy. Show it next to the agreements before payment.
+The texts and checkboxes of each screen are listed in [Terms and consent](#terms-and-consent).
