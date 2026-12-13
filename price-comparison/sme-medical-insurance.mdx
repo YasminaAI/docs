@@ -40,22 +40,39 @@ Authorization: Bearer \{access_token\}
 
 ## Terms and consent
 
-The employer agrees three times during the journey: once with the employee list, once before seeing prices, and once before paying.
+The employer ticks five checkboxes during the journey, on three screens. Every text comes from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent) in one call, except the insurer's own terms, which come with its quote.
 
-| When | What to show | What the employer does | What you send |
+| Screen | Show above the checkbox | Show beside the checkbox | What you send |
 | --- | --- | --- | --- |
-| **With the employee list** | `gosi_notice`, with `gosi_consent` under it | Ticks one checkbox | Nothing. Continue to the declarations only after it is ticked |
-| **Before prices** | `declaration_terms` | Ticks one checkbox | `consent: true` in [Submit the declarations](/medical-api-reference/medical-forms/submit-the-declarations) |
-| **Before payment** | `aggregator_agreement`, the chosen insurer's `insurance_company_agreement`, and `consent` | Ticks one checkbox for each | Nothing. Call [Issue the policy](/medical-api-reference/policies/issue-the-policy) only after all three are ticked |
+| **Employee list** | `gosi_notice` | `gosi_consent` | Nothing |
+| **Health declarations**, before prices | `declaration_terms` | `declaration_terms_consent_checkbox` | `consent: true` in [Submit the declarations](/medical-api-reference/medical-forms/submit-the-declarations) |
+| **Before payment** | `aggregator_agreement` | Your own short label for accepting it | Nothing |
+| **Before payment** | | A link to the chosen insurer's `insurance_company_agreement`, in your own short label for accepting it | Nothing |
+| **Before payment** | | `consent` | Nothing |
 
-Where each text comes from:
+The rules are the same for all five:
 
-- `gosi_notice`, `gosi_consent`, `declaration_terms`, `aggregator_agreement` and `consent` come from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent). Send `Accept-Language: ar` for Arabic; anything else returns English.
-- `insurance_company_agreement` is a link to the insurer's own terms and conditions. It comes with each quote (see [Prices](#prices)). Show the link of the insurer the employer chose.
-- `privacy_policy`, also from the Terms and consent API, is a link to Yasmina's privacy policy. Show it next to the agreements.
-- `license`, also from the Terms and consent API, is the aggregator's Insurance Authority licence number. Show it as returned.
+- **One checkbox each.** Do not merge two of them into one.
+- **The employer ticks it.** Leave every checkbox unticked until they do.
+- **No tick, no next step.** Leave the employee list only when its checkbox is ticked, submit the declarations only when theirs is, and call [Issue the policy](/medical-api-reference/policies/issue-the-policy) only when all three before-payment checkboxes are.
+- **Show each text exactly as returned.** Do not reword, shorten or translate it. Send `Accept-Language: ar` for Arabic; anything else returns English.
+- **Fetch the texts each time** instead of copying them into your platform, so a change of wording reaches your users without a release on your side.
 
-Show the texts exactly as the API returns them. Fetch them each time instead of copying them into your platform, so a change of wording reaches your users without a release on your side.
+<Note>Two different things are called consent. `consent: true` in Submit the declarations is the tick under `declaration_terms`. The text named `consent` in the Terms and consent API is a separate checkbox before payment, where the employer confirms they hold the signed declaration forms. Only the first one is sent to the API.</Note>
+
+What each text is:
+
+| Text | What it is |
+| --- | --- |
+| `gosi_notice` | Asks the employer to check that the number of employees covered matches the number registered with GOSI (the General Organization for Social Insurance). A mismatch can stop the policy from being uploaded to the Council of Health Insurance |
+| `gosi_consent` | The employer confirms they read that notice and are responsible for the two numbers matching |
+| `declaration_terms` | The full health declaration and its terms, accepted once for the whole company |
+| `declaration_terms_consent_checkbox` | The one-line acceptance of the declaration terms |
+| `aggregator_agreement` | The aggregator's terms and conditions |
+| `insurance_company_agreement` | A link to the insurer's own terms and conditions. It comes with each quote (see [Prices](#prices)); show the link of the insurer the employer chose |
+| `consent` | The employer confirms they hold the signed declaration forms and will keep them |
+
+The same API also returns `privacy_policy`, `license` and the logos. They have no checkbox; see [Branding guidelines](#branding-guidelines) for where to show them.
 
 ## Companies
 
@@ -194,7 +211,7 @@ The [Employees API](/medical-api-reference/employees/save-the-employees) holds t
 
 <Note>John is Saudi (`nationality_iso` is `SA`), so we supply his `nationality_id`. Richard is not Saudi, so we supply his `iqama_id` instead. The API rejects the request if a Saudi employee has no `nationality_id` or a non-Saudi employee has no `iqama_id`. Every identifier, for employees and dependents alike, must be exactly 10 digits, and every employee needs a `mobile_number`.</Note>
 
-<Note>On the screen where the employer lists the employees, show `gosi_notice` from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent), with `gosi_consent` and one checkbox under it. The notice asks the employer to check that the number of employees covered matches the number registered with GOSI (the General Organization for Social Insurance); a mismatch can stop the policy from being uploaded to the Council of Health Insurance. Continue only when the checkbox is ticked. See [Terms and consent](#terms-and-consent).</Note>
+<Note>On the screen where the employer lists the employees, show `gosi_notice` with one checkbox under it, and `gosi_consent` beside that checkbox. Continue to the health declarations only when it is ticked. See [Terms and consent](#terms-and-consent).</Note>
 
 Each employee's `category` is one of the five tiers. Employees can be on different tiers.
 
@@ -218,7 +235,7 @@ Insurers price a company on its members' health, so the declarations are submitt
 
 #### Step 1: Show the declaration terms
 
-Show `declaration_terms` from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent), with one checkbox under it. The employer reads the text and ticks the checkbox. That tick is the `consent: true` you send in Step 3.
+Show `declaration_terms` from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent), with one checkbox under it and `declaration_terms_consent_checkbox` beside that checkbox. The employer reads the text and ticks the checkbox. That tick is the `consent: true` you send in Step 3.
 
 #### Step 2: Collect answers from anyone with something to declare
 
@@ -244,7 +261,7 @@ If the employer wants the form on paper, the [Download declaration form API](/me
 
 Send everything in one call with the [Submit the declarations API](/medical-api-reference/medical-forms/submit-the-declarations).
 
-- `consent` must be `true`. It covers everyone on the employee list, employees and dependents alike.
+- `consent` must be `true`. It is the tick from Step 1, and it covers everyone on the employee list, employees and dependents alike.
 - `employees` holds one entry per person with something to declare. Leave everyone else out.
 - `employee_id` is that person's own ID number: an employee's `nationality_id`, `iqama_id` or `border_number`, or a dependent's `nationality_id` or `iqama_id`.
 
@@ -358,7 +375,7 @@ Benefits and networks differ by tier, not just by provider: a higher tier reache
 
 ### Issue the policy
 
-<Note>Before you issue the policy, show the employer `aggregator_agreement`, the chosen insurer's `insurance_company_agreement` and `consent`, each with its own checkbox. Continue only when all three are ticked. See [Terms and consent](#terms-and-consent).</Note>
+<Note>Before you issue the policy, show the employer three checkboxes: one for `aggregator_agreement`, one for the chosen insurer's `insurance_company_agreement`, and one with the text `consent` beside it. Continue only when all three are ticked. None of them is sent to the API. See [Terms and consent](#terms-and-consent).</Note>
 
 A company buys one policy, and its employees are the members on it, which is how the insurer issues it and how the policy document reads. Call the [Issue policy API](/medical-api-reference/policies/issue-the-policy) with the `quote_request_id` and the `quote_price_id` of the quote the company chose, plus the company's Saudi IBAN as `iban`, and you get that one policy back: the provider that priced it, the quoted total as `price`, and every employee inside `meta_data.insured`.
 
@@ -414,7 +431,7 @@ On sandbox the invoice is watermarked SANDBOX and says that the premiums are pla
 New employees, and new dependents of employees already covered, join the company's existing policy through an addition. The addition is priced by the insurer that issued the policy only, for the days from today to the policy's last day, and paid separately. The policy keeps its number.
 
 1. [Save the employees](/medical-api-reference/employees/save-the-employees) with the full list: everyone already covered plus the new people.
-2. [Submit the declarations](/medical-api-reference/medical-forms/submit-the-declarations) with `consent: true` and answers for anyone with something to declare. Everyone joining has to be declared, dependents included. Each call replaces the previous one, so send the answers of anyone already covered who declared something too.
+2. Show `declaration_terms` and its checkbox again, then [Submit the declarations](/medical-api-reference/medical-forms/submit-the-declarations) with `consent: true` and answers for anyone with something to declare. Everyone joining has to be declared, dependents included. Each call replaces the previous one, so send the answers of anyone already covered who declared something too.
 3. Call the [Add employees API](/medical-api-reference/policies/add-employees) on the paid policy. It works out who is new by comparing the company's list with the policy's members, and returns what they cost with a `payment_link`.
 
 ```
@@ -464,10 +481,31 @@ https://www.example.com?yasmina_policy_id=123
 
 ## Branding guidelines
 
-As a last step, show the aggregator behind the quotes and its licence in your UI, wherever the employer sees the prices and pays. They all come from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent):
+Everything on this list comes from the [Terms and consent API](/medical-api-reference/medical-forms/get-the-terms-and-consent). Use each value as returned instead of saving it in your platform, so a change reaches your users without a release on your side.
+
+### What to show on each screen
+
+| Screen | What must be on it |
+| --- | --- |
+| **Employee list** | `gosi_notice`, and its checkbox with `gosi_consent` |
+| **Health declarations** | `declaration_terms`, and its checkbox with `declaration_terms_consent_checkbox` |
+| **Prices** | The aggregator's logo, its licence number and the Insurance Authority logo |
+| **Before payment** | The aggregator's logo, its licence number and the Insurance Authority logo; the three before-payment checkboxes; the `privacy_policy` link next to them |
+
+The checkboxes, and the rules for them, are in [Terms and consent](#terms-and-consent).
+
+### The aggregator and its licence
+
+Show the aggregator behind the quotes wherever the employer sees the prices and pays:
 
 - `service_provider_logo`: the aggregator's logo.
-- `license`: the aggregator's Insurance Authority licence number.
+- `license`: the aggregator's Insurance Authority licence number. Show it as returned, next to the logo.
 - `insurance_authority_logo_dark` or `insurance_authority_logo_white`: the Insurance Authority logo. Use the dark one on a light background and the white one on a dark background.
 
-Use the links and the number as returned instead of saving them in your platform, so a change reaches your users without a release on your side.
+### The texts
+
+- Show every text in full and exactly as returned. Do not reword, shorten or translate it.
+- Match the language of the screen: ask for Arabic with `Accept-Language: ar` on an Arabic screen, and for English otherwise.
+- A long text (`declaration_terms`, `aggregator_agreement`) can sit in a scrolling box or open from a link, as long as the employer can read all of it before ticking its checkbox.
+- The line breaks and numbering inside a text are part of it. Keep them when you display it.
+- `privacy_policy` is a link to Yasmina's privacy policy. Show it next to the agreements before payment.
