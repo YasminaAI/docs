@@ -161,7 +161,7 @@
             }
           },
           {
-            "group": "TPL Motor Insurance - Flat Fee APIs V2",
+            "group": "Motor Fleet APIs V2",
             "openapi": {
               "source": "cartpl-api-reference-v2/openapi.json",
               "directory": "cartpl-api-reference-v2"
