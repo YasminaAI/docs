@@ -128,9 +128,9 @@ Coverage values can either be a number (the amount), or a boolean (whether it's 
 ## Employees
 
 ### Fetch the employees
-The [Fetch employees API](/medical-api-reference/employees/fetch-the-employees) returns the employees registered under the company, each on class `C`. It saves nothing: show the result to your user, let them choose and edit, then save the list in the next step.
+The [Fetch employees API](/medical-api-reference/employees/fetch-the-employees) returns the employees registered with GOSI under the company, each on class `C`. It saves nothing: it gets the list from GOSI so that you can show it to your user, let them choose and edit, then send it to [Store the employees](#store-the-employees).
 
-### Edit the employees
+### Store the employees
 The [Employees API](/medical-api-reference/employees/save-the-employees) holds the company's employee list: who is covered, their dependents, and the tier each has picked. It prices nothing. Send the whole list; each call replaces the one before, and you can read it back at any time. A company can buy a policy for up to 250 employees; their dependents do not count. A longer list is refused with `40024`. Once the company's policy is paid and in force the limit no longer applies: the list can grow past 250, and the new people join through an [addition](#add-employees-after-purchase).
 
 ```
@@ -478,7 +478,7 @@ A summary of the texts the employer must see or accept, screen by screen. Each o
 
 ### Employee list screen
 
-Show `gosi_notice` as a disclaimer. It has no checkbox. See [Edit the employees](#disclaimer-to-show).
+Show `gosi_notice` as a disclaimer. It has no checkbox. See [Store the employees](#disclaimer-to-show).
 
 ### Health declarations screen
 
