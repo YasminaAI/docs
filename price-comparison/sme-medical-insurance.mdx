@@ -128,7 +128,48 @@ Coverage values can either be a number (the amount), or a boolean (whether it's 
 ## Employees
 
 ### Fetch the employees
-The [Fetch employees API](/medical-api-reference/employees/fetch-the-employees) returns the employees registered with GOSI under the company, each on class `C`. It saves nothing: it gets the list from GOSI so that you can show it to your user, let them choose and edit, then send it to [Store the employees](#store-the-employees).
+The [Fetch employees API](/medical-api-reference/employees/fetch-the-employees) returns the employees registered with GOSI under the company, so your user starts from the company's real headcount instead of typing everyone in. It saves nothing: it gets the list from GOSI so that you can show it to your user, let them choose and edit, then send it to [Store the employees](#store-the-employees). The company's stored list stays as it is until you store a new one.
+
+Call it with the company's `id` from [Create a Company record](#create-a-company-record); the request has no body. The response lists each employee in the same shape that [Store the employees](#store-the-employees) takes, so after your user's edits you can send it back as it is:
+
+```
+{
+  "employees": [
+    {
+        "name": "John Doe",
+        "nationality_iso": "SA",
+        "nationality_id": "1111111111",
+        "date_of_birth": "1409-09-14",
+        "mobile_number": "0500000001",
+        "sponsor_id": "1000000001",
+        "is_married": true,
+        "category": "C",
+        "dependents": []
+    },
+    {
+        "name": "Richard Roe",
+        "nationality_iso": "JO",
+        "iqama_id": "2222222222",
+        "date_of_birth": "1988-04-20",
+        "mobile_number": "0500000002",
+        "sponsor_id": "1000000001",
+        "is_married": false,
+        "category": "C",
+        "dependents": []
+    }
+  ]
+}
+```
+
+- A Saudi employee comes with a `nationality_id`; anyone else comes with an `iqama_id`.
+- `sponsor_id` is the company's sponsor number.
+- `dependents` is always empty: GOSI does not list family members. Your user adds them before you store the list (see [Dependents](#dependents)).
+
+<Info>
+**`category` is a default, not a choice.** Every fetched employee comes on class `C` only so the list is prefilled and ready to store. It says nothing about the employee and nobody has picked it. Let your user change each employee's class before you store the list.
+</Info>
+
+Your user can remove employees, add people GOSI does not list, correct the details and pick each employee's class. An unknown company `id` answers `404`.
 
 ### Store the employees
 The [Employees API](/medical-api-reference/employees/save-the-employees) holds the company's employee list: who is covered, their dependents, and the tier each has picked. It prices nothing. Send the whole list; each call replaces the one before, and you can read it back at any time. A company can buy a policy for up to 250 employees; their dependents do not count. A longer list is refused with `40024`. Once the company's policy is paid and in force the limit no longer applies: the list can grow past 250, and the new people join through an [addition](#add-employees-after-purchase).
