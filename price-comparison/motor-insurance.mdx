@@ -107,7 +107,7 @@ You need to provider the following properties for the Request Quotes API:
 | `car_estimated_cost`    | `45000`               | Yes               | Estimated market cost of the car in SAR.                                                                                                                                        |
 | `car_model_year`        | `2026`                | No                | Year of manufacture of the car. Must be between 1950 and the next year. If omitted, Yasmina uses the current year.                                                              |
 | `start_date`            | `2026-07-28`          | No                | Start date of the policy in `YYYY-MM-DD` format. It must be after today and before the date 28 days from today.                                                                 |
-| `drivers`               | See below             | Yes (if company)  | An array of driver objects. Optional for a person: when provided, the sum of all `driving_percentage` values must equal 100, and the owner must be included among the drivers. Required for a company, which cannot drive: at least one driver, adding up to 100. |
+| `drivers`               | [See below](#drivers-array) | Yes (if company)  | An array of driver objects. Optional for a person: when provided, the sum of all `driving_percentage` values must equal 100, and the owner must be included among the drivers. Required for a company, which cannot drive: at least one driver, adding up to 100. |
 
 ### Customs card vehicle lookup
 
@@ -506,11 +506,11 @@ vehicle identifier you used. Two details are worth knowing:
 </ResponseField>
 
 <ResponseField name="prices" type="object[]">
-  The price options for this offer, one per deductible. See below.
+  The price options for this offer, one per deductible. [See below](#price-options-quotes-prices).
 </ResponseField>
 
 <ResponseField name="benefits" type="object[]">
-  The benefits attached to this offer, both included and optional. See below.
+  The benefits attached to this offer, both included and optional. [See below](#benefits-quotes-benefits).
 </ResponseField>
 
 #### Price options (`quotes[].prices[]`)
